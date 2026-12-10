@@ -186,6 +186,14 @@ mark.chl:hover, mark.chl.on { background: var(--warn); color: var(--surface); }
 .cd-quote[hidden] { display: none; }
 .cmt .cq { border-left: 3px solid var(--warn); padding: 1px 8px; color: var(--ink-2); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; margin: 2px 0; }
 .cmt .from { font-size: 12px; color: var(--accent); cursor: pointer; background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; }
+.cmt.reply { margin-left: 16px; border-left: 2px solid var(--line); padding-left: 10px; }
+.cmt.del p { color: var(--ink-2); font-style: italic; }
+.cmt .acts { display: flex; gap: 12px; margin-top: 1px; }
+.cmt .acts button, .cd-reply button { background: none; border: 0; padding: 0; font-size: 12.5px; color: var(--ink-2); cursor: pointer; text-decoration: underline; }
+.cmt .acts button:hover { color: var(--ink); }
+.cmt .acts button.warn { color: var(--p1); font-weight: 600; }
+.cd-reply { font-size: 12.5px; color: var(--ink-2); display: flex; gap: 10px; align-items: baseline; }
+.cd-reply[hidden] { display: none; }
 .cd-tip { padding: 0 16px; font-size: 12.5px; color: var(--ink-2); margin-top: 8px; }
 .srcs { font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 3px; max-width: 60em; }
 .bq { font-family: Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.5; border-left: 3px solid var(--accent); padding-left: 9px; margin: 2px 0 4px; }
@@ -541,6 +549,7 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
   <p class="cd-tip" id="cdTip"></p>
   <div class="cd-list" id="cdList"></div>
   <form class="cd-form" id="cdForm">
+    <div class="cd-reply" id="cdReply" hidden><span id="cdReplyTo"></span><button type="button" id="cdReplyX">取消回复</button></div>
     <input id="cdName" maxlength="40" placeholder="你的名字" aria-label="你的名字" required>
     <textarea id="cdBody" maxlength="2000" placeholder="写下你的评论" aria-label="评论内容" required></textarea>
     <div class="row"><button type="submit" class="send" id="cdSend">发表</button><span class="msg" id="cdMsg">评论公开可见，请不要写敏感信息。</span></div>
@@ -1395,7 +1404,8 @@ route();
   const API = 'https://ngjfyvnhnfqtadfmnrry.supabase.co/rest/v1/agent0_comments';
   const KEY = 'sb_publishable_BzvYOwu1pHDICfnDyLTzyw_NWTffYdY';
   const H = { apikey: KEY, 'Content-Type': 'application/json' };
-  const COLS = 'select=id,thread,author,body,quote,occ,created_at';
+  const COLS = 'select=id,thread,author,body,quote,occ,parent_id,deleted,created_at';
+  const RPC = 'https://ngjfyvnhnfqtadfmnrry.supabase.co/rest/v1/rpc/agent0_delete_comment';
   const TABNAME = { customers: '客户分析', growth: 'Growth Agent', workflows: 'Agent 协作工作流', agents: '六个 Agent 档案', interviews: '访谈文稿' };
   /* 会随选择重新渲染的区域，各自按当前选中的场景单独成一个评论范围 */
   const DYN = { wf: ['wfHead', 'lanes', 'wfNotes'], sim: ['simHead', 'simBody'], iv: ['ivWho', 'ivTitle', 'ivScript'] };
@@ -1403,7 +1413,13 @@ route();
   const DYNTAB = { wf: 'workflows', sim: 'growth', iv: 'interviews' };
   const curOf = k => k === 'wf' ? curWf : k === 'sim' ? curSim : (typeof curIv !== 'undefined' ? curIv : null);
   const kind = t => t.slice(0, t.indexOf('-'));
-  let all = [], cur = null, ready = false, pending = null; const btns = {};
+  let all = [], cur = null, ready = false, pending = null, replyTo = null; const btns = {};
+  /* 这台浏览器的匿名钥匙和它发过的评论，用来判断哪些评论可以由你删除 */
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  let myKey = store.get('agent0-key');
+  if (!myKey || myKey.length < 16) { myKey = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + String(Math.random()).slice(2) + Date.now()); store.set('agent0-key', myKey); }
+  const mine = new Set(JSON.parse(store.get('agent0-mine') || '[]'));
+  const live = a => a.filter(c => !c.deleted);
   const $ = id => document.getElementById(id);
   const drawer = $('cdrawer'), list = $('cdList'), msg = $('cdMsg'), fab = $('cfab'), nameIn = $('cdName'), bodyIn = $('cdBody'), send = $('cdSend'), pop = $('selpop'), qbox = $('cdQuote'), tip = $('cdTip');
   const tabOf = t => { const k = kind(t); return k === 'ev' ? 'customers' : k === 'ag' ? 'agents' : DYNTAB[k] || (k === 'tab' ? t.slice(4) : null); };
@@ -1451,7 +1467,7 @@ route();
   /* 整页评论收录这个页签下的所有评论；单元评论收录它自己的和它里面划词的 */
   const same = (c, t, q, o) => c.thread === t && c.quote === q && (c.occ || 0) === (o || 0);
   const itemsFor = (t, q, o) => all.filter(c => q != null ? same(c, t, q, o) : kind(t) === 'tab' ? (tabOf(c.thread) === t.slice(4) || kind(c.thread) === 'page') : c.thread === t);
-  function label(t, b) { const c = itemsFor(t).length; b.textContent = (b === fab ? '这一页的评论' : '评论') + (c ? ' ' + c : ''); b.classList.toggle('has', c > 0); }
+  function label(t, b) { const c = live(itemsFor(t)).length; b.textContent = (b === fab ? '这一页的评论' : '评论') + (c ? ' ' + c : ''); b.classList.toggle('has', c > 0); }
   function refresh() { Object.entries(btns).forEach(([t, b]) => label(t, b)); label(curTab(), fab); }
 
   /* 高亮：在范围内找第 occ 次出现的引用文字，逐个文本节点包上 mark */
@@ -1460,7 +1476,7 @@ route();
     const nodes = textNodes(t); let full = ''; const pos = [];
     nodes.forEach(n => { pos.push(full.length); full += n.nodeValue; });
     const i = nth(full, q, o); if (i < 0) return;
-    const end = i + q.length, cnt = itemsFor(t, q, o).length;
+    const end = i + q.length, cnt = live(itemsFor(t, q, o)).length;
     nodes.forEach((n, k) => {
       const s0 = pos[k], e0 = s0 + n.nodeValue.length; if (e0 <= i || s0 >= end) return;
       let node = n; const a = Math.max(i, s0) - s0, b = Math.min(end, e0) - s0;
@@ -1476,7 +1492,7 @@ route();
     if (!ready) return;
     document.querySelectorAll('mark.chl').forEach(m => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
     const seen = new Set();
-    all.forEach(c => { if (!c.quote) return; const k = c.thread + '\n' + c.quote + '\n' + (c.occ || 0); if (seen.has(k)) return; seen.add(k); wrap(c.thread, c.quote, c.occ || 0); });
+    all.forEach(c => { if (!c.quote || c.deleted) return; const k = c.thread + '\n' + c.quote + '\n' + (c.occ || 0); if (seen.has(k)) return; seen.add(k); wrap(c.thread, c.quote, c.occ || 0); });
     document.querySelectorAll('mark.chl').forEach(m => m.classList.toggle('on', !!isCur(m)));
   }
   window.reHL = applyHL;
@@ -1492,23 +1508,53 @@ route();
     refresh();
   }
 
+  function showReply(name) { $('cdReply').hidden = !replyTo; $('cdReplyTo').textContent = replyTo ? '回复 ' + name : ''; bodyIn.placeholder = replyTo ? '写下你的回复' : '写下你的评论'; }
+  $('cdReplyX').onclick = () => { replyTo = null; showReply(); };
+  async function reload() {
+    const r = await fetch(API + '?' + COLS + '&order=created_at.asc', { headers: H }); if (!r.ok) throw 0;
+    all = await r.json(); refresh(); applyHL(); if (cur) { const c = cur; open(c.t, c.q, c.o); }
+  }
   function open(t, q, o) {
-    cur = { t, q: q == null ? null : q, o: o || 0 };
+    cur = { t, q: q == null ? null : q, o: o || 0 }; replyTo = null; showReply();
     $('cdTitle').textContent = q != null ? '对这段文字的评论' : title(t);
     qbox.hidden = q == null; qbox.textContent = q || '';
     tip.textContent = q != null ? (unitName(t) || TABNAME[t.slice(4)]) : '选中页面上的任意一段文字，可以只针对那一段评论。';
     list.textContent = '';
-    const items = itemsFor(t, q, o);
-    if (!items.length) { const e = el('p', 'muted small'); e.textContent = '还没有评论。'; list.appendChild(e); }
-    items.forEach(c => {
-      const d = el('div', 'cmt'), w = el('div', 'who'), b = document.createElement('b'), p = document.createElement('p');
-      b.textContent = c.author; w.appendChild(b);
+    const items = itemsFor(t, q, o), ids = new Set(items.map(c => c.id));
+    if (!live(items).length) { const e = el('p', 'muted small'); e.textContent = '还没有评论。'; list.appendChild(e); }
+    const kids = {}; items.forEach(c => { if (c.parent_id && ids.has(c.parent_id)) (kids[c.parent_id] = kids[c.parent_id] || []).push(c); });
+    const draw = (c, root) => {
+      const d = el('div', 'cmt' + (root ? '' : ' reply') + (c.deleted ? ' del' : '')), w = el('div', 'who'), b = document.createElement('b'), p = document.createElement('p');
+      b.textContent = c.deleted ? '已删除' : c.author; w.appendChild(b);
       w.appendChild(document.createTextNode(' · ' + new Date(c.created_at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })));
       d.appendChild(w);
-      if (q == null && c.thread !== t && unitName(c.thread)) { const f = el('button', 'from'); f.type = 'button'; f.textContent = '在：' + unitName(c.thread); f.onclick = () => jump(c.thread, c.quote, c.occ); d.appendChild(f); }
-      if (q == null && c.quote) { const cq = el('div', 'cq'); cq.textContent = c.quote; cq.title = '跳到这段文字'; cq.onclick = () => jump(c.thread, c.quote, c.occ); d.appendChild(cq); }
-      p.textContent = c.body; d.appendChild(p); list.appendChild(d);
-    });
+      if (root && q == null && c.thread !== t && unitName(c.thread)) { const f = el('button', 'from'); f.type = 'button'; f.textContent = '在：' + unitName(c.thread); f.onclick = () => jump(c.thread, c.quote, c.occ); d.appendChild(f); }
+      if (root && q == null && c.quote) { const cq = el('div', 'cq'); cq.textContent = c.quote; cq.title = '跳到这段文字'; cq.onclick = () => jump(c.thread, c.quote, c.occ); d.appendChild(cq); }
+      p.textContent = c.deleted ? '这条评论已删除。' : c.body; d.appendChild(p);
+      if (!c.deleted) {
+        const acts = el('div', 'acts'), rb = el('button'); rb.type = 'button'; rb.textContent = '回复';
+        rb.onclick = () => { replyTo = root ? c : items.find(x => x.id === c.parent_id) || c; showReply(c.author); bodyIn.focus({ preventScroll: true }); };
+        acts.appendChild(rb);
+        if (mine.has(c.id)) {
+          const db = el('button'); db.type = 'button'; db.textContent = '删除';
+          db.onclick = async () => {
+            if (!db.classList.contains('warn')) { db.classList.add('warn'); db.textContent = '确认删除？'; setTimeout(() => { db.classList.remove('warn'); db.textContent = '删除'; }, 4000); return; }
+            db.disabled = true; msg.textContent = '正在删除';
+            try {
+              const r = await fetch(RPC, { method: 'POST', headers: H, body: JSON.stringify({ p_id: c.id, p_key: myKey }) });
+              if (!r.ok || (await r.json()) !== true) throw 0;
+              mine.delete(c.id); store.set('agent0-mine', JSON.stringify([...mine]));
+              await reload(); msg.textContent = '已删除。';
+            } catch (e) { msg.textContent = '没删掉，请稍后再试。'; db.disabled = false; }
+          };
+          acts.appendChild(db);
+        }
+        d.appendChild(acts);
+      }
+      list.appendChild(d);
+      (kids[c.id] || []).forEach(k => draw(k, false));
+    };
+    items.filter(c => !(c.parent_id && ids.has(c.parent_id))).forEach(c => { if (!c.deleted || (kids[c.id] || []).some(k => !k.deleted)) draw(c, true); });
     drawer.hidden = false; list.scrollTop = list.scrollHeight;
     document.querySelectorAll('mark.chl').forEach(m => m.classList.toggle('on', !!isCur(m)));
     (nameIn.value ? bodyIn : nameIn).focus({ preventScroll: true });
@@ -1523,11 +1569,13 @@ route();
     if (!author || !body || !cur) return;
     send.disabled = true; msg.textContent = '正在发表';
     try {
-      const row = { thread: cur.t, author, body }; if (cur.q != null) { row.quote = cur.q; row.occ = cur.o || 0; }
+      const row = { thread: cur.t, author, body, owner_key: myKey }; if (cur.q != null) { row.quote = cur.q; row.occ = cur.o || 0; }
+      if (replyTo) { row.parent_id = replyTo.id; row.thread = replyTo.thread; delete row.quote; delete row.occ; if (replyTo.quote != null) { row.quote = replyTo.quote; row.occ = replyTo.occ || 0; } }
       const r = await fetch(API + '?' + COLS, { method: 'POST', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify(row) });
       if (!r.ok) throw new Error(r.status);
-      all.push((await r.json())[0]);
-      try { localStorage.setItem('agent0-name', author); } catch (e) {}
+      const made = (await r.json())[0]; all.push(made);
+      mine.add(made.id); store.set('agent0-mine', JSON.stringify([...mine]));
+      store.set('agent0-name', author);
       bodyIn.value = ''; msg.textContent = '已发表。'; const c = cur; refresh(); applyHL(); open(c.t, c.q, c.o);
     } catch (e) { msg.textContent = '没发出去，请稍后再试。'; }
     send.disabled = false;
