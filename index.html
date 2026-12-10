@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>商家一周 Job 与多 Agent 协作</title>
-<meta name="claude:search" content="一份中文分析页，分四个页签，其中一个专门拆解 Growth Agent 并按事件模拟它的工作。第一个把宠物服务商家一周里遇到的事按十类事件整理，每类贴出访谈、笔记和厂商案例的原文摘录，再给中文分析和 AI 能做的事。第二个按六个 agent 岗位和 37 件 core job 的分工，用泳道图还原每类事件里几个 agent 怎么配合。第三个逐个描述六个 agent：解决什么痛点、需要哪些数据、要建什么知识库、参与哪些流程。可以切换页签、切换事件。">
+<meta name="claude:search" content="一份中文分析页，分五个页签，其中一个专门拆解 Growth Agent 并按事件模拟它的工作。第一个把宠物服务商家一周里遇到的事按十类事件整理，每类贴出访谈、笔记和厂商案例的原文摘录，再给中文分析和 AI 能做的事。第二个按六个 agent 岗位和 37 件 core job 的分工，用泳道图还原每类事件里几个 agent 怎么配合。第三个逐个描述六个 agent：解决什么痛点、需要哪些数据、要建什么知识库、参与哪些流程。可以切换页签、切换事件。第五个页签是英文的顾客访谈文稿，按六类商家分别给出提问和追问。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
@@ -204,6 +204,32 @@ header.top .meta { margin-top: 10px; font-size: 13px; color: var(--ink-2); max-w
 .joblist .new { font-size: 11px; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 1px 5px; line-height: 1.3; white-space: nowrap; }
 .joblist .en { color: var(--ink-2); font-size: 12.5px; }
 
+/* 页签五 */
+.iv-who { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
+.iv-who .card { font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
+.iv-who .card h3 { font-size: 15px; }
+.iv-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin: 4px 0 12px; }
+.iv-bar .fbtn { margin-left: auto; }
+.script { display: flex; flex-direction: column; gap: 10px; }
+.iv-block { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 10px; }
+.iv-block.core { border-left-color: var(--p5); }
+.iv-block.branch { border-style: dashed; border-left-style: solid; }
+.iv-bh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.iv-bh h3 { font-size: 16.5px; font-family: var(--font-body); font-weight: 600; }
+.iv-bh .min { font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.iv-bh .why { font-size: 13px; color: var(--ink-2); flex-basis: 100%; }
+.iv-q { margin: 0; padding-left: 1.5em; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.55; max-width: 50em; }
+.iv-q li::marker { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+.iv-q .pr { display: block; margin-top: 3px; font-size: 13.5px; color: var(--ink-2); }
+.iv-q .pr::before { content: "Probe  "; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; margin-right: 6px; white-space: pre; }
+.say { font-family: Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.6; background: var(--bg); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 10px 14px; max-width: 50em; }
+.say small { display: block; font-family: var(--font-body); font-size: 11.5px; color: var(--ink-2); margin-bottom: 3px; }
+@media (max-width: 900px) { .iv-who { grid-template-columns: 1fr; } .iv-bar .fbtn { margin-left: 0; } }
+@media print {
+  header.top, .maintabs, section.tail, footer, .evpick, .iv-bar .fbtn { display: none !important; }
+  .iv-block { break-inside: avoid; }
+}
+
 .open-q { display: flex; flex-direction: column; gap: 8px; font-size: 14px; max-width: 56em; }
 section.tail { padding: 30px 0 8px; border-top: 1px solid var(--line); margin-top: 30px; }
 footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
@@ -227,7 +253,7 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
 <header class="top">
   <div class="wrap">
     <h1>商家的一周：从客户说了什么，到六个 agent 怎么配合</h1>
-    <p class="meta">整理于 2026-12-10，同日按 Pods 表重排，并加了 Growth Agent 页签，共四个页签。依据：Pods「Roles and core jobs」表（六个岗位、37 件 core job）、MoeGo 白板、Brian 案例录像笔记、两位 Brian 的通话转录、关于 Newson 访谈的 ChatGPT 对话、六家客户通话合并总结、七份厂商客户案例。</p>
+    <p class="meta">整理于 2026-12-10，同日按 Pods 表重排，并加了 Growth Agent 页签和访谈文稿页签，共五个页签。依据：Pods「Roles and core jobs」表（六个岗位、37 件 core job）、MoeGo 白板、Brian 案例录像笔记、两位 Brian 的通话转录、关于 Newson 访谈的 ChatGPT 对话、六家客户通话合并总结、七份厂商客户案例。</p>
     <div class="verdicts">
       <div class="card"><b>十类事件，证据最厚的是三类</b><span>有人来问、取消后出现空档、客人到了该回来的时间。这三类都有商家原话，也都有做出结果的案例。</span></div>
       <div class="card"><b>每类事件都要两到四个 agent 接力</b><span>没有一类能由一个 agent 独立做完。交接点上要定清楚：谁联系客户，谁改日历，谁批准。</span></div>
@@ -242,6 +268,7 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
     <button type="button" role="tab" id="tab-growth" data-tab="growth" aria-selected="false"><b>2</b>Growth Agent</button>
     <button type="button" role="tab" id="tab-workflows" data-tab="workflows" aria-selected="false"><b>3</b>Agent 协作工作流</button>
     <button type="button" role="tab" id="tab-agents" data-tab="agents" aria-selected="false"><b>4</b>六个 Agent 档案</button>
+    <button type="button" role="tab" id="tab-interviews" data-tab="interviews" aria-selected="false"><b>5</b>访谈文稿</button>
   </div>
 </nav>
 
@@ -466,6 +493,33 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
       <div class="card"><h3>人和 agent 的交接</h3><p>人在处理的对话 agent 不插手，人可以接管再交回，问不到人时有固定的升级去处和时限。</p></div>
       <div class="card"><h3>给 agent 用的接口</h3><p>找空档、批量改价、批量改预约这类动作要有 API。Brian 的 bot 现在靠浏览器点界面，又慢又占内存。</p></div>
     </div>
+  </div>
+</div>
+<div class="panel" id="panel-interviews" role="tabpanel" aria-labelledby="tab-interviews" hidden>
+  <div class="wrap">
+    <h2>顾客访谈文稿</h2>
+    <p class="lede">按六类商家各写一份，约 40 分钟。文稿是英文，可以照着念；说明和每段想验证什么用中文写。开场、热身、概念测试和收尾六类共用，中间 20 分钟按类型换。主题按 Growth Agent 定：商家现在怎么拿到客户、留住客户，愿意把哪一段交出去。</p>
+
+    <div class="grid3" style="margin-top:0">
+      <div class="card"><h3>问上一次，不问一般情况</h3><p>“你们一般怎么处理取消”得到的是对方以为的做法。“上一次临时取消是哪天，后来那个时段怎么样了”得到的是实际发生的事。文稿里的主问题都按后一种写。</p></div>
+      <div class="card"><h3>概念放到最后十分钟</h3><p>先讲方案，对方后面的回答都会往方案上靠。前 30 分钟不提 agent。对假设性问题的回答只当作态度，“会付钱”不等于会付。</p></div>
+      <div class="card"><h3>追问比主问题重要</h3><p>每个主问题下面有 Probe。对方答得笼统时用：具体哪一天、花了多久、后来约上了吗、怎么知道的。问完停住，等对方说。</p></div>
+    </div>
+
+    <h2 class="section-gap">先判断对方是哪一类</h2>
+    <p class="lede">约访时用三个问题就能分出来：有几个点或几辆车、谁接电话、有没有人专门管营销。同时属于两类的（比如有三辆车也有前台），选你这次更想验证的那一类。</p>
+    <div class="evpick" id="ivpick"></div>
+    <div class="iv-who" id="ivWho"></div>
+    <div class="iv-bar"><h3 id="ivTitle"></h3><span class="muted small" id="ivTime"></span><button type="button" class="fbtn" id="ivCopy">复制这份文稿</button></div>
+    <div class="script" id="ivScript" lang="en"></div>
+
+    <h2 class="section-gap">访谈后一小时内记下来</h2>
+    <div class="grid3" style="margin-top:0">
+      <div class="card"><h3>三句原话</h3><p>最让你意外的三句，按对方的原话记，带上时间点。回头写进页签一的事件里。</p></div>
+      <div class="card"><h3>做过什么，花了什么</h3><p>对方为了拿客户、留客户已经花过的钱和时间：工具、广告、雇人、自己搭的东西。这是需求真假最硬的证据。</p></div>
+      <div class="card"><h3>和假设对不上的地方</h3><p>对照 Growth Agent 页签的六个待定问题，这次访谈支持了哪条、推翻了哪条、哪条没问到。</p></div>
+    </div>
+    <p class="small muted" style="margin-top:12px">六类的划分和每类的假设是我按页签一、二的材料推的，没有用访谈验证过。每类访谈 5 家左右之后，值得回头看这个分法本身对不对。</p>
   </div>
 </div>
 </main>
@@ -1147,7 +1201,157 @@ SIM.forEach(x => {
 renderSim();
 
 /* 页签切换 */
-const TABS = ['customers', 'growth', 'workflows', 'agents'];
+/* 页签五：访谈文稿 */
+const IV_OPEN = { t: 'Opening', min: 3, why: '说明来意，拿到录音许可。不介绍产品。', say: [
+  ['Read aloud', `Thanks for making the time. I'm [name], on the product team at MoeGo. I'm not here to sell or demo anything. We're trying to understand how a week really goes for a business like yours, especially how you get clients and keep them coming back.`],
+  ['', `There are no right answers. If something we built gets in your way, that's exactly what I want to hear, and you won't hurt my feelings.`],
+  ['', `This takes about 40 minutes. Is it OK if I record so I can listen instead of typing? Only our team will hear it.`]] };
+const IV_WARM = { t: 'Warm-up', min: 5, why: '拿到基本情况。第 3 题决定后面走哪条线。', q: [
+  ['Tell me about the business. What services do you offer, how many people work with you, and how long have you been doing this?'],
+  ['Walk me through yesterday, from the first thing you did for the business to the last.', 'What part of that day would you hand to someone else if you could?'],
+  ['Right now, are you more booked than you want to be, about right, or do you have open time you wish were filled?', 'How do you know? What do you look at?']] };
+const IV_FULL = { t: 'If they say they are fully booked', min: 0, branch: 1, why: '排满的商家不需要填空档。类型段里关于空档和促销的题可以跳过，换成这几题。', q: [
+  ['When did you last raise prices? What made you do it then, and what held you back from going higher?'],
+  ['When a new client asks for a spot and you have none, what happens to that person?', 'Is there a waitlist? Who works it?'],
+  ['Which clients would you rather not keep, if you had the choice? What makes them not worth it?'],
+  ['What would you do with the business if demand stayed like this for another year?']] };
+const IV_CONCEPT = { t: 'Concept reaction', min: 10, why: '前面没提过 agent，到这里才念。回答是态度，不是承诺，记原话。', say: [
+  ['Read aloud', `I'd like your reaction to an idea. It isn't built, so feel free to pull it apart.`],
+  ['', `Imagine that every Monday morning MoeGo sends you a short list: three things worth doing this week to grow. For example: "Thursday afternoon has four open slots. Here are twelve clients whose dogs are due, with a draft text for each. Approve?" You can approve, edit, or skip. A week later it tells you which ones turned into bookings.`]],
+  q: [
+  ['What is your first reaction?'],
+  ['Which of those would you approve without reading? Which would you never let go out without looking?', 'What is the difference between the two for you?'],
+  ['What would it have to get right in the first two weeks for you to leave it on?'],
+  ['What would make you turn it off?', 'Has a tool ever done that to you? What happened?'],
+  ['If it wanted to offer a discount to fill a slot, what is the most it could offer without asking you?', 'Are there clients who should never get one?'],
+  ['When a client replies to one of those texts, who should answer?'],
+  ['How would you expect to pay for this: a flat monthly fee, or a share of the bookings it brings in?', 'What would it need to bring in each month for the decision to be easy?']] };
+const IV_CLOSE = { t: 'Close', min: 2, why: '留一个开放题，要推荐，约回访。', q: [
+  ['What should I have asked you that I did not?'],
+  ['Who else should I talk to, someone who runs things differently from you?'],
+  ['Could I come back in a few weeks and show you something rough?']],
+  say: [['Read aloud', `Thank you. This was really useful. If anything else comes to mind, even a small annoyance, send it my way.`]] };
+
+const IVT = [
+  { id: 'solo', t: '老板自己干，没有前台', en: 'Owner-operator, no front desk',
+    who: '一个人或两三个人。老板自己做美容，自己接电话，自己发消息。常见于单车或两辆车的上门美容和小店。对应纽约的 Brian。',
+    goals: ['手上有狗的时候，进来的电话和消息去了哪', '有没有固定的营销动作，还是想起来才做', '愿意让软件替他直接发，还是每条都要看'],
+    blk: { t: 'Leads, gaps and the marketing that does not happen', q: [
+      ['Think of the last time the phone rang or a text came in while you had a dog on the table. What happened?', 'How long before you got back to them? Did they book?'],
+      ['How many of those do you think you lose in a week?', 'What is that guess based on?'],
+      ['Tell me about the last cancellation you got on short notice. What did you do with that slot?', 'Who did you contact, and how did you pick them? How long did it take? Did it fill?'],
+      ['How do you know when a regular is overdue?', 'When did you last reach out to one? What did you say, and what happened?'],
+      ['When did you last post on social media or message your whole client list? What made you do it that day?', 'How long did it take? What came of it?'],
+      ['What marketing do you know you should be doing and are not? What stops you?'],
+      ['Have you ever paid for marketing help: ads, an agency, a tool, a relative who does Instagram? How did that go?', 'What did it cost? Why did you stop, or keep going?'],
+      ['When did you last ask a client for a review? How do you find out when a new one is posted?'],
+      ['If you got five hours back every week, where would they go?']] } },
+  { id: 'desk', t: '有前台或办公室团队的店', en: 'Salon with a front desk or office team',
+    who: '一家店，有专人接电话和排单。老板不一定每天在前台。营销的活分散在几个人手里，没有人专管。',
+    goals: ['拿客户、留客户的活现在分在谁手里，哪一段没人管', '消息发出去之前谁有权批，批的时候要看到什么', '客户回复自动消息之后，人和软件怎么交接'],
+    blk: { t: 'Who does the growth work today', q: [
+      ['Who on your team touches anything that brings clients in or brings them back: answering inquiries, rebooking, reminders, reviews, social? Walk me through who does what.', 'Is any of that written down as someone\'s job?'],
+      ['Take the last new inquiry that did not turn into a booking. What happened to it afterwards?', 'Is it recorded anywhere? Did anyone follow up?'],
+      ['At checkout, how often does a client leave with the next appointment already booked?', 'What decides whether the front desk asks?'],
+      ['Tell me about the last time a slow day or a slow week showed up on the calendar. When did you notice it, and what did you do?', 'How far ahead could you have seen it?'],
+      ['The last promotion you ran: who decided the discount and who received it?', 'Did it work? How do you know?'],
+      ['Has a client ever received a message from the shop that should not have gone out: wrong tone, wrong time, too many?', 'How did you find out? What changed afterwards?'],
+      ['When a client replies to an automated reminder or message, who picks it up today?', 'Where does that go wrong?'],
+      ['How do you handle clients who only want one particular groomer when that groomer is full or off?'],
+      ['If software drafted messages for your team, who should approve them? What would that person need to see to say yes in ten seconds?']] } },
+  { id: 'fleet', t: '上门美容车队（3 辆车以上）', en: 'Mobile grooming fleet',
+    who: '三辆车以上，有人专门排路线和调度。效率看每辆车一天跑多少路、洗多少只。空档的价值取决于它在路线上的位置。',
+    goals: ['路线中间的空档实际亏多少，现在怎么补', '是否按片区做过定向，有没有想进或想退的片区', '“我们周三在你家附近”这类消息，商家和客户能不能接受'],
+    blk: { t: 'Routes, density and territory', q: [
+      ['How do tomorrow\'s routes get built? Who does it, and with what?', 'How long does it take? What gets changed by hand?'],
+      ['Tell me about a day last week when a van had a hole in the middle of its route. What did you do about it?', 'What did that hole cost you? How do you work that out?'],
+      ['How do you judge whether a van had a good day: revenue, number of dogs, drive time, something else?'],
+      ['Are there neighborhoods where you wish you had more clients? Any you would rather drop?', 'How do you know? Have you acted on it?'],
+      ['Have you ever offered a client something to move to a day when you are already nearby? How did it go?'],
+      ['A new lead comes in from a zip code at the edge of your area. What do you do?'],
+      ['Where do new clients come from today: the van wrap, door hangers, Nextdoor, Facebook groups, Google?', 'Which one could you least afford to lose?'],
+      ['How would you feel about sending a text that says "we are in your neighborhood on Wednesday"?', 'Anything about that which worries you? How do you think your clients would take it?'],
+      ['Do your groomers have their own regulars? What happened to those clients the last time a groomer left?']] } },
+  { id: 'multi', t: '多店，有专人管营销或运营', en: 'Multi-location with a marketer or ops lead',
+    who: '两家店以上，有专职或半专职的人管营销。已经在用一套营销工具。看重品牌一致和归因，买软件要过预算和审批。受访人可能是营销负责人，不是老板。',
+    goals: ['现有工具栈里哪一段最费人工，哪一段数据接不上', '总部和单店各自决定什么，一家满一家空时怎么办', '什么内容可以不经批准发出去，采购时要什么证据'],
+    blk: { t: 'Stack, campaigns and control across locations', q: [
+      ['Walk me through your marketing stack today. Which tools, who runs each one, and roughly what does it all cost a month?'],
+      ['Take the last campaign you ran. From the idea to the moment it went out, what were the steps and who was involved?', 'How long did it take end to end? Which step was slowest?'],
+      ['How did you decide whether it worked? What number did you report, and to whom?', 'Do you ever hold a group back so you can compare?'],
+      ['What gets decided centrally and what does each location decide for itself?', 'Where does that arrangement break down?'],
+      ['Say one location is fully booked and another is half empty. How does your marketing handle that today?'],
+      ['Tell me about the last time something off-brand went out. How was it caught?'],
+      ['What data do you wish you could put side by side and cannot today?', 'What decision would that change?'],
+      ['If a system proposed campaigns to you each week, what would you need to see before approving one? What would you never let it send unapproved?'],
+      ['How does your company buy software like this? Who signs, which budget does it come from, and what proof do they ask for?']] } },
+  { id: 'board', t: '寄养和日托', en: 'Boarding and daycare',
+    who: '产能按床位和每天的名额算，受人狗配比限制。节假日爆满，平日和淡季空。新客要先过疫苗和性格评估才能来第一次。',
+    goals: ['旺季满了以后问进来的人去了哪，淡季试过什么', '新客在疫苗和评估这一步掉了多少', '散客转套餐或会员、寄养期间卖加项，现在靠谁推'],
+    blk: { t: 'Peaks, slow weeks and getting the first stay', q: [
+      ['What does "full" look like for you? Which days, which times of year? And what does empty look like?'],
+      ['Think back to the last holiday peak. When did you fill up, and what happened to the people who asked after that?', 'Did any of them come back later? How would you know?'],
+      ['Now the slowest week of last quarter. What did you try?', 'What did it cost, and what did it bring in?'],
+      ['What does a new client have to do before a first stay: vaccines, a temperament evaluation, paperwork?', 'Where do people drop off? Does anyone chase them?'],
+      ['How many of your daycare clients are on a package or membership? How does someone go from drop-in to package today?', 'Who brings it up, and when?'],
+      ['Which add-ons do you sell during a stay, like an exit bath or grooming? Who offers them, and at what point?'],
+      ['How do parents hear from you while their dog is with you? Do those updates lead to anything: reviews, rebooking, referrals?'],
+      ['When did you last contact clients who had not been in for a while? How did you pick them?'],
+      ['Has marketing ever filled you beyond what you could staff? What happened?']] } },
+  { id: 'builder', t: '已经自己搭了 AI 或自动化', en: 'AI builder / early adopter',
+    who: '自己用 ChatGPT、Zapier 或 bot 搭了流程，愿意折腾。对应 St. Louis 的 Brian。他们走在产品前面，访谈重点是他已经做了什么、卡在哪。建议请对方共享屏幕。',
+    goals: ['哪些 bot 真的在用，哪些关掉了，为什么', '出过什么错，团队怎么看到 bot 在干什么', 'MoeGo 自己做了以后，他会换过来还是要接口'],
+    blk: { t: 'What they built and where it stops', q: [
+      ['Could you share your screen and show me what you have built? What does each piece do in a normal week?'],
+      ['Which one earns its keep? Which have you switched off, and why?'],
+      ['Tell me about the last time one of them got something wrong with a client. How did you find out?', 'What did you change afterwards?'],
+      ['What did you want to build and could not? What blocked you: the data, the API, time?'],
+      ['How does the rest of your team see what the bots are doing?', 'Has a person and a bot ever both handled the same client without knowing?'],
+      ['What rules have you given them: things you told them, things in a prompt? Where do those rules live?', 'Have they ever conflicted with what is set up in MoeGo?'],
+      ['What does all this cost you a month, counting tools, usage and your own hours?'],
+      ['If MoeGo shipped something like this natively, what would make you switch yours off? What would make you keep yours?'],
+      ['What would you want MoeGo to expose so that your bots and ours could work together?']] } }
+];
+const ivQs = q => '<ol class="iv-q">' + q.map(([m, p]) => `<li>${m}${p ? `<span class="pr">${p}</span>` : ''}</li>`).join('') + '</ol>';
+const ivSay = a => a.map(([l, x]) => `<div class="say">${l ? `<small>${l}</small>` : ''}${x}</div>`).join('');
+const ivBlock = (b, cls) => `<div class="iv-block ${cls || ''}"><div class="iv-bh"><h3>${b.t}</h3>${b.min ? `<span class="min">${b.min} min</span>` : ''}<span class="why" lang="zh-CN">${b.why}</span></div>${b === IV_CLOSE ? ivQs(b.q) + ivSay(b.say) : (b.say ? ivSay(b.say) : '') + (b.q ? ivQs(b.q) : '')}</div>`;
+let curIv = IVT[0].id;
+function renderIv() {
+  const x = IVT.find(q => q.id === curIv);
+  document.getElementById('ivWho').innerHTML =
+    `<div class="card"><h3>这一类是谁</h3><p>${x.who}</p></div><div class="card"><h3>这一类想验证什么</h3>${ul(x.goals)}</div>`;
+  document.getElementById('ivTitle').textContent = 'Interview script: ' + x.en;
+  document.getElementById('ivTime').textContent = '约 40 分钟';
+  document.getElementById('ivScript').innerHTML = [
+    ivBlock(IV_OPEN), ivBlock(IV_WARM),
+    ivBlock({ t: x.blk.t, min: 20, why: '这一类专用。按对方热身时说的情况挑着问，不必九题都问完。', q: x.blk.q }, 'core'),
+    ivBlock(IV_FULL, 'branch'), ivBlock(IV_CONCEPT), ivBlock(IV_CLOSE)].join('');
+  document.querySelectorAll('#ivpick .fbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === curIv)));
+}
+IVT.forEach(x => {
+  const b = el('button', 'fbtn', x.t); b.type = 'button'; b.dataset.id = x.id;
+  b.onclick = () => { curIv = x.id; renderIv(); };
+  document.getElementById('ivpick').appendChild(b);
+});
+renderIv();
+document.getElementById('ivCopy').onclick = async ev => {
+  const x = IVT.find(q => q.id === curIv), out = ['Interview script: ' + x.en, ''];
+  document.querySelectorAll('#ivScript .iv-block').forEach(blk => {
+    const min = blk.querySelector('.min');
+    out.push('## ' + blk.querySelector('h3').textContent + (min ? ' (' + min.textContent + ')' : ''));
+    blk.querySelectorAll('.say, .iv-q > li').forEach(n => {
+      if (n.classList.contains('say')) { const c = n.cloneNode(true); c.querySelectorAll('small').forEach(s => s.remove()); out.push(c.textContent.trim()); }
+      else { const c = n.cloneNode(true), p = c.querySelector('.pr'); if (p) p.remove(); out.push('- ' + c.textContent.trim()); if (p) out.push('    Probe: ' + p.textContent.trim()); }
+    });
+    out.push('');
+  });
+  const btn = ev.currentTarget;
+  try { await navigator.clipboard.writeText(out.join('\n')); btn.textContent = '已复制'; }
+  catch (e) { btn.textContent = '复制失败，请手动选中'; }
+  setTimeout(() => { btn.textContent = '复制这份文稿'; }, 1800);
+};
+
+const TABS = ['customers', 'growth', 'workflows', 'agents', 'interviews'];
 function showTab(t, toTop) {
   TABS.forEach(x => {
     document.getElementById('panel-' + x).hidden = x !== t;
