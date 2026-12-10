@@ -156,6 +156,27 @@ header.top .meta { margin-top: 10px; font-size: 13px; color: var(--ink-2); max-w
 .draft small { display: block; font-family: var(--font-body); font-size: 11.5px; color: var(--ink-2); margin-bottom: 3px; }
 .opp { border: 1.5px solid var(--p5); border-radius: 8px; padding: 10px 12px; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 12px; font-size: 13.5px; margin: 0; }
 .opp dt { color: var(--ink-2); } .opp dd { margin: 0; }
+.cbtn { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; cursor: pointer; white-space: nowrap; display: inline-flex; gap: 5px; align-items: center; }
+.cbtn:hover { border-color: var(--ink-2); }
+.cbtn.has { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.cfab { position: fixed; right: 18px; bottom: 18px; z-index: 7; background: var(--ink); color: var(--bg); border-color: var(--ink); padding: 8px 14px; font-size: 13.5px; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.cfab.has { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.cdrawer { position: fixed; top: 0; right: 0; bottom: 0; width: 400px; max-width: 100vw; z-index: 20; background: var(--surface); border-left: 1px solid var(--line); box-shadow: -6px 0 24px rgba(0,0,0,.14); display: flex; flex-direction: column; }
+.cdrawer[hidden] { display: none; }
+.cd-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; }
+.cd-head h3 { font-size: 16px; flex: 1; }
+.cd-head button { background: none; border: 0; cursor: pointer; font-size: 13px; color: var(--ink-2); padding: 2px 4px; }
+.cd-list { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
+.cmt { font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.cmt .who { font-size: 12.5px; color: var(--ink-2); } .cmt .who b { color: var(--ink); }
+.cmt p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cd-form { border-top: 1px solid var(--line); padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+.cd-form input, .cd-form textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; width: 100%; }
+.cd-form textarea { min-height: 84px; resize: vertical; }
+.cd-form .row { display: flex; align-items: center; gap: 10px; }
+.cd-form .send { background: var(--accent); color: var(--surface); border: 0; border-radius: 6px; padding: 7px 16px; cursor: pointer; font-size: 14px; }
+.cd-form .send[disabled] { opacity: .55; cursor: default; }
+.cd-form .msg { font-size: 12.5px; color: var(--ink-2); }
 .srcs { font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 3px; max-width: 60em; }
 .bq { font-family: Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.5; border-left: 3px solid var(--accent); padding-left: 9px; margin: 2px 0 4px; }
 .tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
@@ -448,6 +469,16 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
   </div>
 </div>
 </main>
+<button type="button" class="cbtn cfab" id="cfab" hidden></button>
+<aside class="cdrawer" id="cdrawer" role="dialog" aria-labelledby="cdTitle" hidden>
+  <div class="cd-head"><h3 id="cdTitle"></h3><button type="button" id="cdClose">关闭</button></div>
+  <div class="cd-list" id="cdList"></div>
+  <form class="cd-form" id="cdForm">
+    <input id="cdName" maxlength="40" placeholder="你的名字" aria-label="你的名字" required>
+    <textarea id="cdBody" maxlength="2000" placeholder="写下你的评论" aria-label="评论内容" required></textarea>
+    <div class="row"><button type="submit" class="send" id="cdSend">发表</button><span class="msg" id="cdMsg">评论公开可见，请不要写敏感信息。</span></div>
+  </form>
+</aside>
 
 <section class="tail">
   <div class="wrap">
@@ -1138,6 +1169,72 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 route();
+
+/* 评论：存在 Supabase，免登录。连不上时（比如在 claude.ai 里预览）不显示评论入口 */
+(function () {
+  const API = 'https://ngjfyvnhnfqtadfmnrry.supabase.co/rest/v1/agent0_comments';
+  const KEY = 'sb_publishable_BzvYOwu1pHDICfnDyLTzyw_NWTffYdY';
+  const H = { apikey: KEY, 'Content-Type': 'application/json' };
+  const COLS = 'select=id,thread,author,body,created_at';
+  const TABNAME = { customers: '客户分析', growth: 'Growth Agent', workflows: 'Agent 协作工作流', agents: '六个 Agent 档案' };
+  const by = {}; let cur = null; const btns = {};
+  const drawer = document.getElementById('cdrawer'), list = document.getElementById('cdList'), msg = document.getElementById('cdMsg');
+  const fab = document.getElementById('cfab'), nameIn = document.getElementById('cdName'), bodyIn = document.getElementById('cdBody'), send = document.getElementById('cdSend');
+  const title = t => t.startsWith('ev-') ? (EV.find(e => 'ev-' + e.id === t) || {}).t
+    : t.startsWith('ag-') ? POD[t.slice(3)].n + ' 档案' : TABNAME[t.slice(4)] + '：整页评论';
+  const n = t => (by[t] || []).length;
+  function label(t, b) { const c = n(t); b.textContent = (b === fab ? '评论这一页' : '评论') + (c ? ' ' + c : ''); b.classList.toggle('has', c > 0); }
+  function refresh() { Object.entries(btns).forEach(([t, b]) => label(t, b)); label(curTab(), fab); }
+  function curTab() { return 'tab-' + TABS.find(x => !document.getElementById('panel-' + x).hidden); }
+  function open(t) {
+    cur = t; document.getElementById('cdTitle').textContent = title(t); list.textContent = '';
+    const items = by[t] || [];
+    if (!items.length) { const e = el('p', 'muted small'); e.textContent = '还没有评论。'; list.appendChild(e); }
+    items.forEach(c => {
+      const d = el('div', 'cmt'), w = el('div', 'who'), b = document.createElement('b'), p = document.createElement('p');
+      b.textContent = c.author; w.appendChild(b);
+      w.appendChild(document.createTextNode(' · ' + new Date(c.created_at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })));
+      p.textContent = c.body; d.appendChild(w); d.appendChild(p); list.appendChild(d);
+    });
+    drawer.hidden = false; list.scrollTop = list.scrollHeight;
+    (nameIn.value ? bodyIn : nameIn).focus();
+  }
+  function close() { drawer.hidden = true; cur = null; }
+  document.getElementById('cdClose').onclick = close;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !drawer.hidden) close(); });
+  fab.onclick = () => open(curTab());
+  document.getElementById('cdForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const author = nameIn.value.trim(), body = bodyIn.value.trim();
+    if (!author || !body || !cur) return;
+    send.disabled = true; msg.textContent = '正在发表';
+    try {
+      const r = await fetch(API + '?' + COLS, { method: 'POST', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify({ thread: cur, author, body }) });
+      if (!r.ok) throw new Error(r.status);
+      const row = (await r.json())[0];
+      (by[cur] = by[cur] || []).push(row);
+      try { localStorage.setItem('agent0-name', author); } catch (e) {}
+      bodyIn.value = ''; msg.textContent = '已发表。'; const t = cur; refresh(); open(t);
+    } catch (e) { msg.textContent = '没发出去，请稍后再试。'; }
+    send.disabled = false;
+  });
+  fetch(API + '?' + COLS + '&order=created_at.asc', { headers: H }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(rows => {
+    rows.forEach(c => (by[c.thread] = by[c.thread] || []).push(c));
+    try { nameIn.value = localStorage.getItem('agent0-name') || ''; } catch (e) {}
+    document.querySelectorAll('.event').forEach(a => {
+      const b = el('button', 'cbtn'); b.type = 'button'; btns[a.id] = b; b.onclick = () => open(a.id);
+      a.querySelector('.ev-foot').insertBefore(b, a.querySelector('.linkbtn'));
+    });
+    document.querySelectorAll('.agent').forEach(a => {
+      const b = el('button', 'cbtn'); b.type = 'button'; btns[a.id] = b; b.onclick = () => open(a.id);
+      a.querySelector('.ag-head').appendChild(b);
+    });
+    fab.hidden = false; refresh();
+    document.querySelectorAll('.maintabs button').forEach(b => b.addEventListener('click', refresh));
+    document.addEventListener('click', e => { if (e.target.closest('[data-wf]')) refresh(); });
+    window.addEventListener('hashchange', () => setTimeout(refresh, 0));
+  }).catch(() => {});
+})();
 </script>
 </body>
 </html>
