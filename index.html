@@ -181,7 +181,7 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
 <header class="top">
   <div class="wrap">
     <h1>商家的一周：从客户说了什么，到六个 agent 怎么配合</h1>
-    <p class="meta">整理于 2026-12-10，同日按 Pods 表重排为三个页签。依据：Pods「Roles and core jobs」表（六个岗位、37 件 core job）、MoeGo 白板、Brian 案例录像笔记和 12 月 8 日通话转录、关于 Newson 访谈的 ChatGPT 对话、六家客户通话合并总结、七份厂商客户案例。</p>
+    <p class="meta">整理于 2026-12-10，同日按 Pods 表重排为三个页签。依据：Pods「Roles and core jobs」表（六个岗位、37 件 core job）、MoeGo 白板、Brian 案例录像笔记、两位 Brian 的通话转录、关于 Newson 访谈的 ChatGPT 对话、六家客户通话合并总结、七份厂商客户案例。</p>
     <div class="verdicts">
       <div class="card"><b>十类事件，证据最厚的是三类</b><span>有人来问、取消后出现空档、客人到了该回来的时间。这三类都有商家原话，也都有做出结果的案例。</span></div>
       <div class="card"><b>每类事件都要两到四个 agent 接力</b><span>没有一类能由一个 agent 独立做完。交接点上要定清楚：谁联系客户，谁改日历，谁批准。</span></div>
@@ -226,7 +226,7 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
     <div class="lanes-wrap"><div class="lanes" id="lanes"></div></div>
     <div class="grid3" id="wfNotes"></div>
 
-    <h2 class="section-gap">实例：Brian 的八个 bot 现在怎么配合</h2>
+    <h2 class="section-gap">实例：Brian（St. Louis）的八个 bot 现在怎么配合</h2>
     <p class="lede">Brian 用一周多的时间在 Grok 上搭了八个 bot，每个有自己的 MoeGo 账号，通过浏览器操作界面。下面是它们和 Pods 表的对应，以及通话里讲到的配合方式。英文是通话原话。</p>
     <div class="tbl-wrap"><table class="bots">
       <thead><tr><th>Bot</th><th>做什么</th><th>对应的 core job</th></tr></thead>
@@ -250,7 +250,7 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
       <div class="card"><h3>团队看不到老板和 bot 说了什么</h3><p class="bq" lang="en">They don't see everything that I am saying or I am doing or they're presenting to me. [...] it's not like a shared screen, which is what I'd like it to be.</p><p>员工能问 bot 问题，但看不到老板下过的指令。他想要一块所有人都能看的屏，按 bot 分开列任务。</p></div>
       <div class="card"><h3>一个 bot 只做一件事</h3><p class="bq" lang="en">It just helps me organize things a little bit better [...] if I'm going into this particular bot, I know what they're doing.</p><p>他从 Sadie 开始，一个个加。分开的好处是他知道每个 bot 会来问什么。</p></div>
       <div class="card"><h3>上手一周，八成一次到位</h3><p class="bq" lang="en">80% of it was pretty good right at front, and then there was 20% of the time over the last [...] week of just refining and refining.</p><p>他清楚排班和办公室团队每天做什么，所以知道该让 bot 做什么。最近两天已经不用一直盯着。30 美元的套餐两天用完，他加了额度，认为值得。</p></div>
-      <div class="card"><h3>bot 走界面，不走 API</h3><p class="bq" lang="en">I need to make sure that all the functionality is available through the API, and I know all the functionality is not always available through the API.</p><p>bot 各自开着浏览器窗口操作 MoeGo，内存不够就变慢。他愿意部分功能走 API，其余继续走界面，前提是先知道哪些能走。</p></div>
+      <div class="card"><h3>bot 走界面，不走 API</h3><p class="bq" lang="en">I need to make sure that all the functionality is available through the API, and I know all the functionality is not always available through the API.</p><p>bot 各自开着浏览器窗口操作 MoeGo，内存不够就变慢。他愿意部分功能走 API，其余继续走界面，前提是先知道哪些能走。</p><p>纽约的 Brian 也想自己搭，让 ChatGPT 列了一串问题来问。得到的回答：API 能查空档、读客户档案、有 webhook，但不能建、取消或改预约，路线优化也不在 API 里。</p></div>
       <div class="card"><h3>Chief 给 MoeGo 提的清单</h3><p>解决慢的问题；提供 API 或 webhook；两家公司之间切换更容易；找空档的接口；intake form 遇到相同手机号时提示合并；批量改定期预约的价格；礼品卡付款；班次设置和日历一致；节假日加费和停约日；日历上显示偏好美容师；批量编辑预约。</p></div>
     </div>
 
@@ -295,8 +295,9 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
   <div class="wrap">
     <h2 style="margin-bottom:10px">待核实</h2>
     <div class="open-q">
-      <p><b>部分来源没有英文原文。</b>白板和六家客户通话的合并总结，我手里只有中文整理稿，按中文原样引用。Brian 的内容已换成 12 月 8 日通话的英文原话，只留了一条转录里没有的中文笔记。</p>
-      <p><b>Brian 的转录是自动听写。</b>我改了明显的听写错误（Mogo 写回 MoeGo，Gronk 写回 Grok），省略处用 [...]，补的词放在方括号里。转录把排时长和续约的两个 bot 都写成 Lily，这里沿用录像笔记里的 Tilly 和 Reese，名字需要你确认。员工和客户的名字没有写进页面。</p>
+      <p><b>部分来源没有英文原文。</b>白板和六家客户通话的合并总结，我手里只有中文整理稿，按中文原样引用。两位 Brian 的内容用的是通话的英文原话，只留了一条转录里没有的中文笔记。</p>
+      <p><b>有两位 Brian。</b>St. Louis 的 Brian 搭了八个 bot，他的通话是粘贴进来的文本，没有日期，按内容推断在 12 月初。纽约的 Brian 有 2 辆车和一家店，通话是 12 月 8 日的录音转录。页面上用城市区分。</p>
+      <p><b>两份转录都是自动听写。</b>我改了明显的听写错误（Mogo、Mogul 写回 MoeGo，Gronk 写回 Grok，code 写回 coat），省略处用 [...]，补的词放在方括号里。St. Louis 那份把排时长和续约的两个 bot 都写成 Lily，这里沿用录像笔记里的 Tilly 和 Reese，名字需要你确认。员工和客户的名字没有写进页面。</p>
       <p><b>Newson 的话是转述里的引文。</b>英文原话取自那段 ChatGPT 对话对访谈笔记的引用，访谈笔记本身我没读到。对话里由 ChatGPT 概括的句子单独标了出来。</p>
       <p><b>第三方案例只摘了短句。</b>Zenoti 和 Klaviyo 的案例是对方的出版物，每处只引一小句并注明出处。MoeGo 自己博客的两篇引得更完整。数字都是厂商口径，没有对照组。</p>
       <p><b>数据、知识库和工作流是建议。</b>Pods 表只定义了 job、触发、完成和指标。页签二的步骤顺序和页签三的数据、知识库清单是我推出来的。</p>
@@ -320,7 +321,8 @@ const SRC = {
   nw: { n: 'Newson 访谈', d: '上门美容，经营 20 年', via: '经 ChatGPT 对话引用' },
   gp: { n: 'ChatGPT 对话', d: '对访谈的概括，不是商家原话' },
   br: { n: 'Brian 录像笔记', d: '上门美容，自己搭了七个 bot', zh: 1 },
-  bt: { n: 'Brian 通话转录', d: '2026-12-08，上门美容，St. Louis 和 Kansas City' },
+  bt: { n: 'Brian（St. Louis）通话转录', d: '2026 年 12 月初，上门美容，St. Louis 和 Kansas City，搭了八个 bot' },
+  b2: { n: 'Brian（纽约）通话转录', d: '2026-12-08，上门美容 2 辆车加一家店，没有前台' },
   wb: { n: 'MoeGo 白板', d: '旅程图和功能分析', zh: 1 },
   cc: { n: '六家客户通话总结', d: '销售演示和上线会', zh: 1 },
   pd: { n: 'Pods 表', d: 'Roles and core jobs' },
@@ -350,12 +352,17 @@ Got distracted`],
       ['bt', `We have 17,000 open chats right now. [...] when they finally get back to it, a client says sorry, you guys took too long, I found somebody else.`],
       ['bt', `[Molly] will capture their information, give it to Sadie, Sadie will then look at first available, tell Molly. Molly will respond to that client or that person on Facebook to say, hey, based on your information and everything, we have availability on Friday at 2:00.`],
       ['bt', `In full transparency, if it doesn't happen with you guys soon, I will definitely be reaching out to them.`],
+      ['b2', `I think we lose a lot of appointments. Because [...] we're not able to reach every customer that reach out to us for services.`],
+      ['b2', `I need a way to be able to communicate [with] everybody through all these social platforms. [...] I get so populated with questions about services, how to book, and all that.`],
+      ['b2', `I do it on my own, but it's overwhelming for me sometimes. Because I used to have a [receptionist], and now I don't.`],
+      ['b2', `Even though it's 2 miles away, because of traffic and everything, that's a 35-minute drive. [...] I like the smart scheduling, but it's just, sometimes I don't think it's very smart.`],
       ['cc', 'Matt 要翻 24 个美容师的日历才能找到空档。波士顿机构每条预约请求都要人工复核资格。']
     ],
     an: ['需求其实一直在进来，丢在三个地方：没人接的电话、回得慢的消息、下到一半的线上预约。Buff Wax Spot 以前根本不知道丢了多少，因为来电的人不留言。',
          'Ruff Life 问出来的弃单原因，前两条是想尽快约和没有合适的时段。这是供给问题，靠催解决不了，要拿出一个更近的时段。',
          '规模大的商家还多一层：每条请求要人工看资格，找一个空档要翻几十份日历。',
-         'Brian 每天收到几千条消息，积压着 17,000 个没关的对话，回慢了客人就找了别家。他的 bot 已经接住了消息和 Facebook 留言，只剩电话没人接。一年前他看过的语音产品接不进 MoeGo，只能记下来电信息。现在有三四家接了 API，他明说 MoeGo 不快点做就去找它们。'],
+         'Brian 每天收到几千条消息，积压着 17,000 个没关的对话，回慢了客人就找了别家。他的 bot 已经接住了消息和 Facebook 留言，只剩电话没人接。一年前他看过的语音产品接不进 MoeGo，只能记下来电信息。现在有三四家接了 API，他明说 MoeGo 不快点做就去找它们。',
+         '纽约的 Brian 是另一种情况：没有前台，自己回所有消息。他是网红，咨询从 TikTok、Instagram、YouTube 进来，多数只是问价格和怎么约。他不想把时间花在这些问题上，又怕漏掉真想约的人。他还指出按邮编和里程排路线在纽约不准，两英里可能要开 35 分钟。'],
     ai: [['全天接电话和消息，回答营业时间、价格、流程这类问题', 2],
          ['按体重、品种、标签判断这只宠物能约什么，按品种和毛况报价', 2],
          ['在路线和美容师的约束里找时段，给出两三个选择并建预约', 2],
@@ -414,13 +421,15 @@ Got distracted`],
       ['wb', 'Auto reminders 和 Workflow 都有 Rebook reminder，同一位客人可能被提醒两次，商家也难判断该用哪套。'],
       ['bt', `These were not processed by my people, and it was really frustrating, because they're busy. I get it, but at the same time, like, all these people wanted appointments.`],
       ['bt', `Keep it on the same day, and if it can't be the same day, put it on an adjacent day. So if it's Wednesday, she's gonna look at Tuesday and Thursday, roughly around the same time, and move it to that slot.`],
+      ['b2', `Right now, I know when the last [time] they came in, but I need to be able to pull that data, because right now, what I do, I just screenshot, I put it into ChatGPT. [...] And then that's when we then send, like, a text message promo. [...] So I want that to be more automatic.`],
       ['bt', `This is low hanging fruit too that we never had time to do. So, at night time, she'll go through and extend all of these people's appointments.`],
       ['cc', 'Matt 待答复的问题之一：宠物去世后是否停发提醒。']
     ],
     an: ['这是证据最多的一类。固定天数的提醒已经有效，KLŌS 三条 workflow 就带来 1,100 多个预约。',
          '下一步是按每位客人自己的周期。HelloPets 按预测的下次购买日触发。Pods 表里 5.1 的本地规则也写了按品种和毛况的通常间隔。',
          '风险在发错：重复提醒、给已经约了的人发、给宠物已去世的家庭发。排除名单和发送规则一样重要。',
-         'Brian 的情况说明需求端不缺。客人主动在网站上提交了定期预约申请，团队忙得没处理。定期预约快用完的客人也一直没人去续。他把这两件都交给了一个夜里干活的 bot。'],
+         'Brian 的情况说明需求端不缺。客人主动在网站上提交了定期预约申请，团队忙得没处理。定期预约快用完的客人也一直没人去续。他把这两件都交给了一个夜里干活的 bot。',
+         '纽约的 Brian 现在的做法是截图客户记录贴进 ChatGPT，让它估每位客人大概什么时候愿意再花钱，然后手动发促销短信。他要的就是按每位客人自己的周期自动触发。'],
     ai: [['按每位客人的历史间隔、品种和毛况算出该回来的时间点', 1],
          ['排除已有预约、最近联系过、退订和不能联系的人', 1],
          ['按批准的联系序列发消息，沉默或拒绝的走完序列后标记', 2],
@@ -453,12 +462,14 @@ Got distracted`],
       ['pd', `The supervisor jobs have no data unless capture (2.3) is nearly effortless.`],
       ['zb', `40% upsell rate: AI proactively offers add-ons during the booking flow`],
       ['gp', '同一只狗可能一次 20 分钟，另一次 50 分钟；不同 groomer、不同服务、狗的状态、主人在门口聊天，都会影响实际时长。'],
+      ['b2', `The first time, I don't know about it, I charge that fee. But the second time, I know. [...] you never really know what the accurate price of the grooming is until you['re] grooming the second or the third time.`],
       ['wb', '洗剪吹（线下，双手被占用）。写 Report card：照片、状况、建议。宠物咬人或受伤 → 写 Incident report，上报店长。'],
       ['cc', '美容师不主动加价：起步价会显示，但没有强制最低价，也没有加价提示。报告卡存草稿：员工拍照，前台补完再发。']
     ],
     an: ['服务本身是线下的活，agent 替不了。它能做的是服务前把该知道的告诉员工，服务后把发生了什么记下来。',
          '卡点是记录。美容师双手被占，Report card 现在留到收工才补。记录不到位，后面的质量检查、交班报告、实际用时都没有数据。',
-         '加价是直接丢掉的收入。两家商家提到美容师当面不好意思开口，系统也不提示。'],
+         '加价是直接丢掉的收入。两家商家提到美容师当面不好意思开口，系统也不提示。纽约的 Brian 说超时加价很难当面跟主人谈，他只好收一个固定的 extra care 费。',
+         '他还说一只狗要做到第二三次才知道真实的工作量：第一次发现它不让碰脚，第二次就知道要戴嘴套。这类信息现在在美容师脑子里，记进档案才能用在下一次的简报和报价上。'],
     ai: [['服务前把 Pet codes、上次备注、这次的服务和加项推给员工并确认看过', 1],
          ['用语音和照片生成服务记录和 Report card 草稿，顺带记下实际用时', 1],
          ['按毛况、体型和实际用时提示该不该加价，家长接受后加到预约上', 2],
@@ -499,12 +510,15 @@ Got distracted`],
       ['bt', `If I have three appointments that historically have [taken] 70 minutes, 72 minutes and 75 minutes, [she] takes the average of that, and [...] we would call it 75 minutes. And then shortens the individual times of the appointments.`],
       ['bt', `If the appointment needs to be adjusted by 20 minutes or more, she sends an email to the manager of that individual groomer, letting them know there is an opportunity to shift this, but I need you to look at it first before I do it.`],
       ['bt', `I will not pile on dogs on people every day, or make them work longer than they're supposed to.`],
+      ['b2', `A medium dog size is maybe two and a half hours. But then, that same medium dog could be [...] a short-haired dog, and it took us an hour to do. But that slot is not available for the pet parents because of the time restriction.`],
+      ['b2', `Right now, we're doing 4-5 [dogs a day]. [...] I want to increase it, but the only way I can increase it [is] if our booking system works better.`],
       ['br', 'AI 把效率最大化了，但利益相关的人会不高兴。Groomer 失去客户会不高兴，客户没把狗交给自己信任的 groomer 也会不高兴。'],
       ['wb', '员工临时缺勤 → 改 Shift，把预约分给别人。'],
       ['cc', '没有人力成本占比；员工看不到班表；小费不能按工时分。']
     ],
     an: ['排班准不准取决于时长估得准不准。Tilly 的清单里 12 行有 9 行历史上超过了新时长，上门业务一单超时后面全部顺延。',
          'Tilly 那封 email 的格式值得照做：成批、每条带依据、不回就不改、可以改数字。缺的是状态和到期作废。她按变动大小分级：20 分钟以内直接改，20 分钟以上发给这位美容师的经理。通话当天她一共做了 77 处改动。',
+         '两位 Brian 说的是同一件事。系统按体型给时长，中型犬一律两个半小时，短毛的其实一小时就做完，多占的时间别人约不进来。纽约的 Brian 刚开始给每只狗计时，St. Louis 的 Brian 已经让 bot 按历史用时去改。前者一辆车一天做 4 到 5 只，目标是 8 小时做 4 到 6 只并稳定下来。',
          '效率算的是老板的账。换了美容师，美容师少了客户，客户也没见到信任的人。优先原来的美容师应该是默认约束。'],
     ai: [['按每只狗、每位美容师的历史用时估时长，后面排得紧就多留余量', 1],
          ['每周按已订的需求出排班方案，成批给店长逐条批', 3],
@@ -521,6 +535,9 @@ Got distracted`],
       ['kl', `all money is not good money.`],
       ['pd', `Each week, give the person who runs the business the few things most worth fixing, each with its evidence, likely cause and a suggested fix, so that they decide.`],
       ['bt', `Your average [...] for a shih tzu is 103 or 98 dollars an hour. [...] so we're gonna have an increase of like $10 or so for a shih tzu and a yorkie and some of these smaller [grooms]. [...] then we'll keep some of the doodles the same, because we're basically on par with competition.`],
+      ['b2', `It groups a Chihuahua, and then it groups [...] a small doodle at the same price point, when in reality, the two different [coat textures] should be charged [differently].`],
+      ['b2', `If a dog got groomed 6 months ago, they have 6 months of hair. Compared to a dog that got groomed 6 weeks ago.`],
+      ['b2', `What I'm trying to do is download all of the clients, [group] them based on zip codes, and depending on the one that has the most [...] I would spend more money on that when it comes to ads.`],
       ['bt', `Assuming that we lose 1% of our clients, what is the revenue gain associated with this, and how does that compare to the cost expense increase that we've seen in my P&L?`],
       ['bt', `It's insane the amount of data that you guys have that I've never really had the opportunity to capture. [...] it would take me months to figure that out.`],
       ['wb', 'Email 看 Bookings，AI 接待看 Revenue，Online booking 看弃单，Storefront 看转化率；Reports 里没有 Marketing 分类，拼不出各渠道带来多少收入。']
@@ -528,11 +545,15 @@ Got distracted`],
     an: ['Newson 经营二十年第一次需要主动找新客，在降价和投广告之间还没想清楚。他先要知道的是问题出在哪：老客流失、新客变少、到店频率下降，还是价格不合适。',
          '投放在变贵。Petstop 和 HelloPets 都因此回头做手里的客户。KLŌS 走的是另一条路，不拼价格，100 个咨询里只有 2 个先问价。',
          '现在各渠道的指标各管各的，老板拼不出一张图。',
-         'Brian 以前涨价是统一加 5 美元或 10%。这次他让 ChatGPT 查几个标准品种的市场价，让 bot 用签到签退时间算出每个品种的每小时收入，再对上成本的涨幅。结论是小型犬涨 10 美元左右，doodle 和同行持平就不动，1 月 1 日生效。他说这些数据一直在系统里，靠人翻报表要几个月。'],
+         'Brian 以前涨价是统一加 5 美元或 10%。这次他让 ChatGPT 查几个标准品种的市场价，让 bot 用签到签退时间算出每个品种的每小时收入，再对上成本的涨幅。结论是小型犬涨 10 美元左右，doodle 和同行持平就不动，1 月 1 日生效。他说这些数据一直在系统里，靠人翻报表要几个月。',
+         '纽约的 Brian 卡在更前面一步。他按体型和体重定价，觉得在亏钱：小型 doodle 和吉娃娃同价，半年没剪的和六周一剪的也同价。他的办法是手动往上调一档。按毛质定价系统支持，但他嫌要设的价格太多一直没做。',
+         '他还想用数据决定去哪儿做生意：把客户按邮编归类，广告投到客户最密的片区，车少跑路。纽约 60 街以南明年每单要加 25 美元拥堵费，片区选错直接吃掉利润。他把内容也算在获客里：客人常问什么，他就拍什么。'],
     ai: [['周期结束或指标异常时，列出最值得修的几件事，带证据、原因和建议', 1],
          ['用同区域的聚合数据指出哪项服务定价偏低，建议调整价格和容量规则', 3],
          ['找出政策之外的折扣、退款和改价，交给老板处理', 1],
-         ['批了预算才做投放，投放时排除已有客户', 3]],
+         ['批了预算才做投放，投放时排除已有客户', 3],
+         ['按邮编看客户密度、到店频率和路上耗时，建议收缩或加价的片区', 1],
+         ['汇总客人在各渠道最常问的问题，作为内容选题', 1]],
     ref: 'Petstop 改做自有渠道后客户终身价值涨 39%。那是电商，没有产能上限。' },
 
   { id: 'config', t: '改规则和配置', rhy: '不定期', sub: '价格、服务、权限、多店标准',
@@ -712,7 +733,7 @@ const WF = {
 const AG = {
   p1: { def: '把任何渠道来的客户请求变成确认的预约。排每天的计划，填空档，处理改期和取消，让家长知道进展。',
         orig: `Takes every client request, from any channel, and turns it into a confirmed booking. Plans each day's schedule, fills gaps, handles changes and cancellations, and keeps the pet parent informed.`,
-        pain: ['没人接的电话和回得慢的消息。来电的人多数不留言，店休日完全没人接', '填一个空档要走七步，全靠老板自己筛人、逐个联系', '每条预约请求人工复核资格，找空档要翻几十份日历', '逐个催确认、催表单，手工录档案、看疫苗日期', '美容师不主动加价', '固定找某位美容师的客人只靠标签识别，漏标的会被推给别的美容师'],
+        pain: ['没人接的电话和回得慢的消息。来电的人多数不留言，店休日完全没人接', '填一个空档要走七步，全靠老板自己筛人、逐个联系', '每条预约请求人工复核资格，找空档要翻几十份日历', '逐个催确认、催表单，手工录档案、看疫苗日期', '美容师不主动加价', '固定找某位美容师的客人只靠标签识别，漏标的会被推给别的美容师', '没有前台的老板自己回所有渠道的咨询，多数只是问价格和流程', '时长按体型给，短毛的狗多占了时段；路线按邮编和里程排，不算路况'],
         data: ['日历、预约和 Waitlist', '员工的班表、技能和能接的品种体型', '服务目录和价格（按品种、毛况、体型）', '客户和宠物档案、疫苗、协议、表单', '地址、服务范围和车程', '电话、短信、邮件、线上预约的通道和历史', '弃单名单', '每只狗、每位美容师的历史实际用时'],
         kb: ['本地政策：最短提前量、取消和订金、接什么不接什么、填空档的截止时间', '报价规则和加价条件', '常见问题：营业时间、流程、要带什么', '加项和宠物的适配规则', '资料要求：哪些疫苗、哪些表单', '品牌语气和称呼', '什么情况转给人'],
         wf: ['inbound', 'cancel', 'prearrival', 'incare', 'slow', 'rebook', 'staffing'],
@@ -755,7 +776,7 @@ const AG = {
         metric: ['到回访点的客户里约了下一次的比例', '目标日子新增的预约数', 'lead 到首次预约的转化率', '每 100 次到店的评价数', '每位新客的成本'] },
   p6: { def: '老板的副手。处理管理上的事，建议该修什么、怎么排人、怎么定产能、价格和利润。老板做决定并负责。',
         orig: `The owner's deputy. Handles management tasks and recommends what to fix, how to staff, and how to set capacity, pricing and margin. The owner decides and stays accountable.`,
-        pain: ['消息被冲散，没有总结和概览；信息太多又会过载', '预约时长按经验设，排班建立在不准的数字上', '不知道自己的定价是否低于市场', '收入下滑时分不清是老客流失还是新客变少', '多店的价格和政策不一致', '改配置难，改完员工不知道', '涨价只能统一加一个数，按品种算每小时收入要翻几个月报表', '老板对 agent 说过的话团队看不到，agent 之间也需要有人管'],
+        pain: ['消息被冲散，没有总结和概览；信息太多又会过载', '预约时长按经验设，排班建立在不准的数字上', '不知道自己的定价是否低于市场', '收入下滑时分不清是老客流失还是新客变少', '多店的价格和政策不一致', '改配置难，改完员工不知道', '涨价只能统一加一个数，按品种算每小时收入要翻几个月报表', '按体型定价，毛质和久未打理的差别收不回来', '不知道该把车和广告集中在哪个片区', '老板对 agent 说过的话团队看不到，agent 之间也需要有人管'],
         data: ['其他五个 agent 的结果汇总', '收入、产能利用、取消率、员工业绩', '各店的配置和价格', '折扣、退款、手动改价的日志', '已订的需求和历史实际用时', '同区域的聚合基准（要先定数据边界）'],
         kb: ['指标的定义和正常范围', '诊断思路：收入变化拆成哪几个原因', '人员配比的目标', '定价和产能规则', '品牌或总部的标准', '审批矩阵：哪类事谁来批'],
         wf: ['review', 'staffing', 'slow', 'config', 'inbound', 'cancel', 'rebook'],
