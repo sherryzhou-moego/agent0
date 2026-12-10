@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>商家一周 Job 与多 Agent 协作</title>
-<meta name="claude:search" content="一份中文分析页：宠物服务商家一周里反复要做的 15 件 job，按每天、每单循环、随时打断、每周、每月五种节奏排开，每件写明今天怎么做、痛点、AI 能接手什么、由哪个 agent 负责、要不要人批准。后半部分讲五个 agent 的分工、六条协作规则，并用三条泳道图走查填空档、排下周班、营收下滑三个场景。中间有两节补充材料：六家客户通话里和 AI 有关的八条线索，以及七份软件厂商客户案例的对照表和八条解读。可以按角色和 agent 筛选 job，切换场景。">
+<meta name="claude:search" content="一份中文分析页，分三个页签。第一个把宠物服务商家一周里遇到的事按十类事件整理，每类贴出访谈、笔记和厂商案例的原文摘录，再给中文分析和 AI 能做的事。第二个按六个 agent 岗位和 37 件 core job 的分工，用泳道图还原每类事件里几个 agent 怎么配合。第三个逐个描述六个 agent：解决什么痛点、需要哪些数据、要建什么知识库、参与哪些流程。可以切换页签、切换事件。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* 布局思路：单栏分析报告，顶部粘性目录；先结论，再按一周节奏列 job，最后用泳道图讲 agent 怎么配合 */
+/* 布局思路：顶部三个大页签；页签一左侧事件目录、右侧原文加分析；页签二事件选择加泳道图；页签三六张 agent 档案 */
 :root {
   --bg: #F3F4F7;
   --surface: #FFFFFF;
@@ -20,7 +20,7 @@
   --accent-soft: #E6E9FA;
   --good: #1B7A58;  --good-bg: #E1F2EA;
   --warn: #8F6408;  --warn-bg: #F6ECD2;
-  --a-am: #3046C5; --a-sch: #0F7B8A; --a-gr: #1B7A58; --a-rec: #B4541A; --a-bk: #7A4FB3;
+  --p1: #B4541A; --p2: #0F7B8A; --p3: #7A4FB3; --p4: #A8327A; --p5: #1B7A58; --p6: #3046C5;
   --font-display: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
   --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
   color-scheme: light;
@@ -31,7 +31,7 @@
     --accent: #95A3FF; --accent-soft: #252B4A;
     --good: #5CCBA0; --good-bg: #16342A;
     --warn: #E2B654; --warn-bg: #382E14;
-    --a-am: #95A3FF; --a-sch: #5CC8D6; --a-gr: #5CCBA0; --a-rec: #F0A36B; --a-bk: #C3A2F0;
+    --p1: #F0A36B; --p2: #5CC8D6; --p3: #C3A2F0; --p4: #EE8FC4; --p5: #5CCBA0; --p6: #95A3FF;
     color-scheme: dark;
   }
 }
@@ -40,145 +40,87 @@
   --accent: #95A3FF; --accent-soft: #252B4A;
   --good: #5CCBA0; --good-bg: #16342A;
   --warn: #E2B654; --warn-bg: #382E14;
-  --a-am: #95A3FF; --a-sch: #5CC8D6; --a-gr: #5CCBA0; --a-rec: #F0A36B; --a-bk: #C3A2F0;
+  --p1: #F0A36B; --p2: #5CC8D6; --p3: #C3A2F0; --p4: #EE8FC4; --p5: #5CCBA0; --p6: #95A3FF;
   color-scheme: dark;
 }
-
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body {
-  margin: 0; background: var(--bg); color: var(--ink);
-  font-family: var(--font-body); font-size: 15px; line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
-}
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.3; }
-h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 700; max-width: 22em; }
-h2 { font-size: 24px; font-weight: 700; }
+h1 { font-size: clamp(24px, 3.6vw, 34px); font-weight: 700; max-width: 24em; }
+h2 { font-size: 23px; font-weight: 700; }
 h3 { font-size: 17px; font-weight: 600; }
-h4 { font-size: 15px; font-weight: 600; }
+h4 { font-size: 14px; font-weight: 600; font-family: var(--font-body); color: var(--ink-2); letter-spacing: .02em; }
 p { margin: 0; }
-ul, ol { margin: 0; padding-left: 1.3em; }
+ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
 button { font: inherit; color: inherit; }
 a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
 .muted { color: var(--ink-2); }
 .small { font-size: 13px; }
-
-.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
-.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
-.toc a {
-  border: 1px solid transparent; border-radius: 6px; padding: 4px 10px; text-decoration: none;
-  white-space: nowrap; color: var(--ink-2); font-size: 13px;
-}
-.toc a:hover { color: var(--ink); border-color: var(--line); background: var(--surface); }
-
-header.top { padding: 40px 0 8px; }
-header.top .meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
-
-section { padding: 36px 0 8px; scroll-margin-top: 52px; }
-section > .wrap > h2 { margin-bottom: 6px; }
-.lede { color: var(--ink-2); max-width: 44em; margin-bottom: 20px; }
-
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
 
-/* 结论 */
-.verdicts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
-.verdicts .card { display: flex; flex-direction: column; gap: 6px; }
-.verdicts .card.key { border-color: var(--accent); grid-column: span 3; }
-.verdicts p { font-size: 14px; color: var(--ink-2); }
+header.top { padding: 32px 0 18px; }
+header.top .meta { margin-top: 10px; font-size: 13px; color: var(--ink-2); max-width: 70em; }
+.verdicts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.verdicts .card { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.verdicts .card b { font-family: var(--font-display); font-size: 16px; }
+.verdicts .card span { color: var(--ink-2); }
 
-/* 标签 */
-.tag { display: inline-block; font-size: 11.5px; line-height: 1; padding: 3px 6px; border-radius: 4px; white-space: nowrap; vertical-align: 1px; margin-left: 2px; }
-.tag.src { background: var(--accent-soft); color: var(--accent); }
-.tag.infer { border: 1px dashed var(--ink-2); color: var(--ink-2); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--ink-2); margin-bottom: 16px; }
+/* 大页签 */
+.maintabs { position: sticky; top: 0; z-index: 6; background: var(--bg); border-bottom: 1px solid var(--line); }
+.maintabs .wrap { display: flex; gap: 4px; overflow-x: auto; }
+.maintabs button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 16px 10px; cursor: pointer; white-space: nowrap; font-size: 15px; color: var(--ink-2); display: flex; align-items: baseline; gap: 8px; }
+.maintabs button b { font-family: var(--font-display); font-size: 17px; }
+.maintabs button:hover { color: var(--ink); }
+.maintabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.panel { padding: 26px 0 10px; }
+.panel[hidden] { display: none; }
+.lede { color: var(--ink-2); max-width: 48em; margin: 6px 0 18px; }
 
 .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 1; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); white-space: nowrap; }
 .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--ink-2)); flex: none; }
-.chip.own { border-color: var(--c); font-weight: 600; }
-.a-am { --c: var(--a-am); } .a-sch { --c: var(--a-sch); } .a-gr { --c: var(--a-gr); } .a-rec { --c: var(--a-rec); } .a-bk { --c: var(--a-bk); }
-.a-human { --c: var(--ink); } .a-client { --c: var(--ink-2); }
-
-.lv { display: inline-block; font-size: 12px; line-height: 1; padding: 4px 8px; border-radius: 4px; white-space: nowrap; }
+.p1 { --c: var(--p1); } .p2 { --c: var(--p2); } .p3 { --c: var(--p3); } .p4 { --c: var(--p4); } .p5 { --c: var(--p5); } .p6 { --c: var(--p6); }
+.human { --c: var(--ink); } .client { --c: var(--ink-2); }
+.jobno { display: inline-block; font-size: 11.5px; line-height: 1; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--c, var(--line)); color: var(--c, var(--ink-2)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lv { display: inline-block; font-size: 11.5px; line-height: 1; padding: 3px 6px; border-radius: 4px; white-space: nowrap; margin-left: 4px; vertical-align: 1px; }
 .lv1 { background: var(--good-bg); color: var(--good); }
 .lv2 { background: var(--warn-bg); color: var(--warn); }
 .lv3 { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+.rhy { font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); margin-bottom: 16px; }
 
-/* 一周节奏条 */
-.week { overflow-x: auto; }
-.week-grid { display: grid; grid-template-columns: 150px repeat(7, minmax(52px, 1fr)) 64px; gap: 6px 4px; min-width: 640px; align-items: center; font-size: 13px; }
-.week-grid .dh { text-align: center; color: var(--ink-2); font-size: 12px; }
-.week-grid .rl b { display: block; font-size: 14px; }
-.week-grid .rl span { color: var(--ink-2); font-size: 12px; }
-.week-grid .cnt { text-align: right; font-family: var(--font-display); font-size: 18px; font-variant-numeric: tabular-nums; }
-.week-grid .cnt small { font-family: var(--font-body); font-size: 12px; color: var(--ink-2); }
-.cell { height: 30px; border-radius: 5px; }
-.cell.solid { background: var(--accent); opacity: .85; }
-.cell.loop { background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 9px); opacity: .7; }
-.cell.dash { border: 1.5px dashed var(--a-rec); }
-.bar { grid-column: span 7; height: 30px; border-radius: 5px; display: flex; align-items: center; padding: 0 10px; font-size: 12px; color: var(--ink-2); border: 1.5px solid var(--accent); background: var(--accent-soft); }
-.bar.month { border-style: dashed; background: none; border-color: var(--ink-2); }
+/* 页签一 */
+.two-col { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+.evnav { position: sticky; top: 62px; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
+.evnav a { text-decoration: none; color: var(--ink-2); padding: 5px 8px; border-radius: 6px; display: flex; gap: 8px; }
+.evnav a:hover { background: var(--surface); color: var(--ink); }
+.evnav a b { font-variant-numeric: tabular-nums; color: var(--ink-2); font-weight: 600; }
+.events { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.event { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 20px; scroll-margin-top: 66px; display: flex; flex-direction: column; gap: 14px; }
+.ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.ev-head .no { font-family: var(--font-display); font-weight: 700; color: var(--ink-2); font-size: 20px; font-variant-numeric: tabular-nums; }
+.ev-head h3 { font-size: 19px; margin-right: 4px; }
+.ev-sub { color: var(--ink-2); font-size: 14px; margin-top: -8px; }
+.quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.quote { border: 1px solid var(--line); border-left: 3px solid var(--ink-2); border-radius: 0 8px 8px 0; padding: 10px 12px; background: var(--bg); display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.quote.en { border-left-color: var(--accent); }
+.quote q { quotes: none; white-space: pre-line; }
+.quote.en q { font-family: Georgia, "Times New Roman", serif; font-size: 14.5px; line-height: 1.55; }
+.quote .src { font-size: 12px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.quote .src b { color: var(--ink); font-weight: 600; }
+.tag { font-size: 11px; line-height: 1; padding: 2px 5px; border-radius: 4px; border: 1px dashed var(--ink-2); color: var(--ink-2); white-space: nowrap; }
+.ev-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 26px; font-size: 14.5px; }
+.ev-cols > div { display: flex; flex-direction: column; gap: 6px; }
+.ev-foot { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font-size: 13px; margin-left: auto; }
 
-/* 筛选 */
-.filters { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 22px 0 6px; align-items: center; }
-.filters .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.filters .lab { font-size: 13px; color: var(--ink-2); margin-right: 2px; }
+/* 页签二 */
+.evpick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .fbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
 .fbtn:hover { border-color: var(--ink-2); }
 .fbtn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-
-/* job 列表 */
-.rhythm { margin-top: 26px; }
-.rhythm > h3 { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
-.rhythm > h3 span { font-family: var(--font-body); font-size: 13px; font-weight: 400; color: var(--ink-2); }
-.jobs { display: flex; flex-direction: column; gap: 10px; }
-.job { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px 16px; }
-.job-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 10px; }
-.job-head .no { font-family: var(--font-display); font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.job-head h4 { font-size: 16px; margin-right: 6px; }
-.job-head .who { font-size: 12.5px; color: var(--ink-2); }
-.job-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 22px; font-size: 14px; }
-.job-body .k { font-size: 12px; color: var(--ink-2); margin-bottom: 3px; letter-spacing: .02em; }
-.job-body ul { padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
-.job-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
-.job-foot .sep { color: var(--ink-2); font-size: 12px; margin: 0 2px; }
-.job-foot .lv { margin-left: auto; }
-.empty { color: var(--ink-2); font-size: 14px; padding: 8px 0; }
-
-/* 痛点六类 */
-.pains { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.pains .card { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
-.pains .card.root { border-color: var(--accent); }
-.pains dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
-.pains dt { color: var(--ink-2); white-space: nowrap; font-size: 13px; }
-.pains dd { margin: 0; }
-.jref { font-size: 12px; color: var(--ink-2); }
-
-/* 三级 */
-.levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.levels .card { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
-.levels .list { display: flex; flex-wrap: wrap; gap: 5px; }
-.levels .list span { font-size: 12px; padding: 3px 7px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); }
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
-.two .card { font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
-
-/* agent 卡 */
-.agents { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.agent { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
-.agent h3 { font-size: 16px; }
-.agent .own { font-weight: 600; }
-.agent .k { font-size: 12px; color: var(--ink-2); }
-.agent ul { padding-left: 1.1em; }
-
-.rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; counter-reset: r; }
-.rules .card { font-size: 14px; display: flex; flex-direction: column; gap: 6px; }
-.rules h4::before { counter-increment: r; content: counter(r) "  "; color: var(--ink-2); }
-
-/* 泳道 */
-.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.wf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 10px; }
 .lanes-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
 .lanes { display: grid; gap: 6px; align-items: stretch; }
 .lane-l { display: flex; align-items: center; font-size: 13px; font-weight: 600; padding-right: 8px; position: sticky; left: 0; background: var(--surface); z-index: 1; }
@@ -186,693 +128,755 @@ section > .wrap > h2 { margin-bottom: 6px; }
 .lane-c { border-radius: 6px; min-height: 30px; background: var(--bg); }
 .step { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 6px; padding: 7px 9px 9px; font-size: 13px; line-height: 1.5; }
 .step.human { border: 1.5px solid var(--ink); border-left-width: 4px; }
-.step b { display: block; font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.sc-notes { margin-top: 14px; font-size: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.sc-notes .card { display: flex; flex-direction: column; gap: 4px; }
+.step .sh { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+.step .sh b { font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.grid3 .card { font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.grid3 .card h3 { font-size: 15px; }
+.section-gap { margin-top: 34px; }
+.bq { font-family: Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.5; border-left: 3px solid var(--accent); padding-left: 9px; margin: 2px 0 4px; }
+.tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.bots { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+.bots th, .bots td { text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.bots th { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+.bots tr:last-child td { border-bottom: 0; }
+.bots td:first-child { white-space: nowrap; }
 
-/* 表 */
-.tbl-wrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-th, td { text-align: left; vertical-align: top; padding: 9px 14px; border-bottom: 1px solid var(--line); }
-th { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
-tr:last-child td { border-bottom: 0; }
-.steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
-.steps3 .card { font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
-.metrics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.metrics span { font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); }
+/* 页签三 */
+.agnav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.agnav a { text-decoration: none; color: var(--ink); }
+.agent { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 10px; padding: 18px 20px 20px; margin-bottom: 20px; scroll-margin-top: 66px; display: flex; flex-direction: column; gap: 14px; }
+.ag-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.ag-head h3 { font-size: 21px; }
+.ag-head .en { color: var(--ink-2); font-size: 14px; }
+.ag-def { max-width: 56em; }
+.ag-def .orig { font-family: Georgia, serif; color: var(--ink-2); font-size: 14px; margin-top: 4px; }
+.ag-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; font-size: 14px; }
+.ag-grid > div { display: flex; flex-direction: column; gap: 6px; }
+.ag-grid .wide { grid-column: span 3; }
+.ag-grid .two { grid-column: span 2; }
+.joblist { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 16px; font-size: 13.5px; }
+.joblist div { display: flex; gap: 8px; align-items: baseline; }
+.joblist .new { font-size: 11px; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 1px 5px; line-height: 1.3; white-space: nowrap; }
+.joblist .en { color: var(--ink-2); font-size: 12.5px; }
 
-.open-q { display: flex; flex-direction: column; gap: 8px; font-size: 14px; max-width: 52em; }
-footer { padding: 36px 0 48px; color: var(--ink-2); font-size: 13px; }
+.open-q { display: flex; flex-direction: column; gap: 8px; font-size: 14px; max-width: 56em; }
+section.tail { padding: 30px 0 8px; border-top: 1px solid var(--line); margin-top: 30px; }
+footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
 
 @media (max-width: 900px) {
-  .verdicts, .pains, .levels, .rules, .sc-notes, .steps3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .verdicts .card.key { grid-column: span 2; }
-  .agents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .job-body { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .evnav { position: static; flex-direction: row; flex-wrap: wrap; }
+  .verdicts, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ag-grid { grid-template-columns: 1fr; } .ag-grid .wide, .ag-grid .two { grid-column: span 1; }
 }
-@media (max-width: 560px) {
-  .verdicts, .pains, .levels, .rules, .sc-notes, .steps3, .two, .agents { grid-template-columns: 1fr; }
-  .verdicts .card.key { grid-column: span 1; }
-  .job-foot .lv { margin-left: 0; }
+@media (max-width: 620px) {
+  .verdicts, .grid3, .quotes, .ev-cols { grid-template-columns: 1fr; }
+  .linkbtn { margin-left: 0; }
 }
 </style>
 </head>
 <body>
 
-<nav class="toc" aria-label="目录">
-  <div class="wrap">
-    <a href="#summary">结论</a>
-    <a href="#week">一周的 15 件 job</a>
-    <a href="#pains">痛点归类</a>
-    <a href="#ai">AI 能接手什么</a>
-    <a href="#calls">客户通话里的线索</a>
-    <a href="#cases">七个外部案例</a>
-    <a href="#agents">五个 agent</a>
-    <a href="#rules">协作规则</a>
-    <a href="#scenarios">三个场景走查</a>
-    <a href="#first">先做哪件</a>
-    <a href="#open">待核实</a>
-  </div>
-</nav>
-
 <header class="top">
   <div class="wrap">
-    <h1>商家的一周：哪些活可以交给 agent，几个 agent 怎么配合</h1>
-    <div class="meta">
-      <span>整理于 2026-12-10</span>
-      <span>依据：MoeGo 白板（利益相关人、四个角色的旅程、Marketing 功能分析、Growth Agent 地图）、Brian 案例对比页和录像笔记、一段关于 Newson 访谈与 Growth Agent 的 ChatGPT 对话、六家客户通话合并总结、七份厂商客户案例（后两项 12-10 补入）</span>
+    <h1>商家的一周：从客户说了什么，到六个 agent 怎么配合</h1>
+    <p class="meta">整理于 2026-12-10，同日按 Pods 表重排为三个页签。依据：Pods「Roles and core jobs」表（六个岗位、37 件 core job）、MoeGo 白板、Brian 案例录像笔记和 12 月 8 日通话转录、关于 Newson 访谈的 ChatGPT 对话、六家客户通话合并总结、七份厂商客户案例。</p>
+    <div class="verdicts">
+      <div class="card"><b>十类事件，证据最厚的是三类</b><span>有人来问、取消后出现空档、客人到了该回来的时间。这三类都有商家原话，也都有做出结果的案例。</span></div>
+      <div class="card"><b>每类事件都要两到四个 agent 接力</b><span>没有一类能由一个 agent 独立做完。交接点上要定清楚：谁联系客户，谁改日历，谁批准。</span></div>
+      <div class="card"><b>六个 agent 共用的东西比各自的多</b><span>客户和宠物档案、每位客户的联系上限、审批分级、商家自己的政策。这些先建，agent 才能一个个加上去。</span></div>
     </div>
   </div>
 </header>
 
-<section id="summary">
+<nav class="maintabs" aria-label="页签">
+  <div class="wrap" role="tablist">
+    <button type="button" role="tab" id="tab-customers" data-tab="customers" aria-selected="true"><b>1</b>客户分析</button>
+    <button type="button" role="tab" id="tab-workflows" data-tab="workflows" aria-selected="false"><b>2</b>Agent 协作工作流</button>
+    <button type="button" role="tab" id="tab-agents" data-tab="agents" aria-selected="false"><b>3</b>六个 Agent 档案</button>
+  </div>
+</nav>
+
+<main>
+<div class="panel" id="panel-customers" role="tabpanel" aria-labelledby="tab-customers">
   <div class="wrap">
-    <div class="verdicts">
-      <div class="card key">
-        <h3>把四个角色的旅程合并后，商家一周里反复要做的是 15 件 job。几份材料里痛点证据最集中的有三件：取消后把空档填上、排下周的班、让到周期的客人回来。</h3>
-        <p>这三件背后是同两个问题。空档到点就作废，填一个却要花很久；预约时长是按经验设的，所以排班、报价、补位都建立在不准的数字上。</p>
-      </div>
-      <div class="card">
-        <h3>AI 的活按能不能撤回分三级</h3>
-        <p>读数据和起草直接做，能撤回的做完告知，撤不回的先问人。15 件里 4 件可以直接做，6 件做完告知，5 件要先确认。</p>
-      </div>
-      <div class="card">
-        <h3>五个 agent，各自对一个结果负责</h3>
-        <p>Assistant Manager 找问题，Scheduling 管供给，Growth 造需求，Receptionist 成单，Bookkeeper 管账。对客户说话的只有 Receptionist 一个。</p>
-      </div>
-      <div class="card">
-        <h3>建议先做填空档</h3>
-        <p>商家已经在手工做，Brian 自己搭了 bot 做，结果当天或次日就能看到，还能追到具体的预约和收入。</p>
-      </div>
+    <h2>客户分析：十类事件</h2>
+    <p class="lede">事件指商家一周里会碰到的一类情况。每类下面先贴各来源的原文，再写中文分析和 AI 能做的事。右下角可以跳到这类事件的 agent 工作流。</p>
+    <div class="legend">
+      <span>蓝色竖线：英文原文</span>
+      <span>灰色竖线：来源本身是中文笔记或总结，没有英文原文</span>
+      <span><span class="lv lv1">直接做</span> 读数据和起草</span>
+      <span><span class="lv lv2">做完告知</span> 能撤回的动作</span>
+      <span><span class="lv lv3">先确认</span> 撤不回，或动到钱和别人的利益</span>
+    </div>
+    <div class="two-col">
+      <nav class="evnav" id="evnav" aria-label="事件目录"></nav>
+      <div class="events" id="events"></div>
     </div>
   </div>
-</section>
+</div>
 
-<section id="week">
+<div class="panel" id="panel-workflows" role="tabpanel" aria-labelledby="tab-workflows" hidden>
   <div class="wrap">
-    <h2>一周的 15 件 job</h2>
-    <p class="lede">白板上的旅程图按店长、前台、美容师、上门美容师四个角色画。这里换成按 job 看：同一件事不管由谁动手，只算一件。它们按五种节奏发生，压不进同一条时间轴。</p>
-
-    <div class="card week">
-      <div class="week-grid" id="weekGrid"></div>
-      <p class="small muted" style="margin-top:10px">每周和每月的 job 具体落在周几，几份材料都没有写，所以画成横跨整周的一条。</p>
-    </div>
-
-    <div class="filters">
-      <div class="grp" id="roleFilter"><span class="lab">谁在做</span></div>
-      <div class="grp" id="agentFilter"><span class="lab">交给谁</span></div>
-    </div>
-    <div class="legend" style="margin-top:10px">
-      <span><span class="tag src">白板</span> 出自 MoeGo 白板</span>
-      <span><span class="tag src">Brian 笔记</span> 出自对比页和录像笔记</span>
-      <span><span class="tag src">Newson 访谈</span> 出自 ChatGPT 对话里的转述</span>
-      <span><span class="tag src">客户通话</span> 出自六家客户通话的合并总结</span>
-      <span><span class="tag src">外部案例</span> 出自七份厂商发布的客户案例</span>
-      <span><span class="tag infer">推断</span> 我的判断，需要核实</span>
-    </div>
-    <div id="jobList"></div>
-  </div>
-</section>
-
-<section id="pains">
-  <div class="wrap">
-    <h2>痛点归成六类</h2>
-    <p class="lede">15 件 job 的痛点有重复。归并后是六类，前两类是根上的问题，后四类多少由它们引起。括号里是对应的 job 编号。</p>
-    <div class="pains">
-      <div class="card root">
-        <h3>空档会过期，填一个要很久</h3>
-        <dl>
-          <dt>证据</dt><dd>明天上午 10 点的美容师时间，卖不掉就归零。Newson 填一个空档要走七步：发现、判断能接什么单、筛客户、逐个看、挑人、逐个联系、协调。<span class="tag src">Newson 访谈</span></dd>
-          <dt>AI 做什么</dt><dd>从空档出发反向找人，持续跟进到填上为止。</dd>
-        </dl>
-        <span class="jref">Job 3、8、12</span>
-      </div>
-      <div class="card root">
-        <h3>时长和价格估不准</h3>
-        <dl>
-          <dt>证据</dt><dd>同一只狗一次 20 分钟、另一次 50 分钟。<span class="tag src">Newson 访谈</span> Tilly 的清单里 12 行有 9 行历史上超过新时长。<span class="tag src">Brian 笔记</span></dd>
-          <dt>AI 做什么</dt><dd>按每只狗、每位美容师的历史用时估时长，再看后面接的是什么来留余量。这是排班、报价、自助预约共同的前提。</dd>
-        </dl>
-        <span class="jref">Job 5、7、11</span>
-      </div>
-      <div class="card">
-        <h3>交接靠口头，状态没人记</h3>
-        <dl>
-          <dt>证据</dt><dd>到店一圈有四次交接。Brian 的指令、审批、通知、执行散在 Grok bot、email、WhatsApp、MoeGo 四处。<span class="tag src">Brian 笔记</span></dd>
-          <dt>AI 做什么</dt><dd>每次交接变成一条带状态和负责人的任务，人和 agent 看同一块看板。</dd>
-        </dl>
-        <span class="jref">Job 2、6、9</span>
-      </div>
-      <div class="card">
-        <h3>信息散，没有只看需要我处理的</h3>
-        <dl>
-          <dt>证据</dt><dd>Brian 喜欢聊天界面信息少，又嫌它没有总结和概览。Dorea 的界面让他过载。<span class="tag src">Brian 笔记</span></dd>
-          <dt>AI 做什么</dt><dd>三层信息：默认只看要处理的，想看时有今天的摘要，出事时查得到完整记录。</dd>
-        </dl>
-        <span class="jref">Job 1、10、14</span>
-      </div>
-      <div class="card">
-        <h3>重复的核对和录入</h3>
-        <dl>
-          <dt>证据</dt><dd>Brian 七个 bot 里，Page 录表单查疫苗、Penny 拆交易，主体都是确定的数据处理。<span class="tag src">Brian 笔记</span></dd>
-          <dt>AI 做什么</dt><dd>确定的部分交给查询和规则，模型只读消息和写文字。成本和稳定性都更好。</dd>
-        </dl>
-        <span class="jref">Job 2、4、13</span>
-      </div>
-      <div class="card">
-        <h3>营销入口和指标分散</h3>
-        <dl>
-          <dt>证据</dt><dd>营销能力散在十个左右的菜单里。Email 看 Bookings，AI 接待看 Revenue，拼不出各渠道带来多少收入。<span class="tag src">白板</span></dd>
-          <dt>AI 做什么</dt><dd>商家给目标，agent 选工具，结果统一追到预约和收入。Campaign 是 agent 用的工具，商家不用管理它。</dd>
-        </dl>
-        <span class="jref">Job 12、14、15</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="ai">
-  <div class="wrap">
-    <h2>AI 能接手什么，接到哪一步</h2>
-    <p class="lede">Brian 现在的 bot 不是按风险决定要不要审批的：缩短时长要 manager 逐条同意，取消预约却直接执行。这里按能不能撤回来分。级别按每件 job 里风险最高的那个动作定。</p>
-    <div class="levels" id="levels"></div>
-    <div class="two">
-      <div class="card">
-        <h3>只有 MoeGo 内嵌的 agent 做得到的</h3>
-        <ul>
-          <li>用地址、路线和日程估时长和车程。通用 bot 靠读界面拿不到这些。</li>
-          <li>被业务事件触发，比如预约取消、表单提交、打卡异常，不用等人来问。</li>
-          <li>把行业常识做成默认值，比如优先原来的美容师、已有预约的不打扰。</li>
-          <li>用同区域的聚合成交数据做定价对比。边界要先想清楚：同区域商家互为对手，样本太少不能给。</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>MoeGo 内嵌的 agent 够不着的</h3>
-        <ul>
-          <li>MoeGo 之外的系统：QuickBooks、社媒、商家自己网站的表单、WhatsApp。表里 Job 3、4 都依赖它们。</li>
-          <li>每家都不一样的长尾流程，比如 Brian 的礼品卡核销。</li>
-          <li>两条出路可以并行：内嵌 agent 接外部系统，同时对商家自己的 agent 开放 MoeGo 的读写接口。</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="calls">
-  <div class="wrap">
-    <h2>客户通话里的 AI 线索</h2>
-    <p class="lede">六家客户的销售演示和上线启动会里，没有人是冲着 AI 来的。但有八处和 agent 该做什么、该怎么做直接相关。能落到具体 job 的证据已经补进上面的列表，标着「客户通话」。样本只有六家，这些是线索。</p>
-    <div class="pains">
-      <div class="card root">
-        <h3>打动客户的功能，都是替人做了一个判断</h3>
-        <p>智能排班替 Matt 判断哪个空档符合行车规则，资格筛选替前台判断这只狗能约什么，弃单跟进替人记得去追。客户为省掉判断付钱，不在乎它叫不叫 AI。</p>
-        <p class="muted small">对 agent：从已经有规则的判断往外扩，比从零讲 AI 更容易被接受。</p>
-      </div>
-      <div class="card root">
-        <h3>AI 功能在「还没上线」那一栏</h3>
-        <p>AI 接待、报告卡 AI 和客户端 app、API v2 一起被指向下一个季度，三家受影响。波士顿机构离开原供应商，一部分原因就是对方过度承诺。</p>
-        <p class="muted small">对 agent：先交付一件能跑通的 job，比一张五个 agent 的路线图有用。这也支持先做填空档。</p>
-      </div>
-      <div class="card">
-        <h3>规模一大，人工复核就撑不住</h3>
-        <p>波士顿机构每天 300 到 400 只狗，每条预约请求都要人工看资格。Matt 有 24 辆车，找一个空档要翻 24 份日历。</p>
-        <p class="muted small">对 agent：Job 5 的痛点在多店和车队客户身上最重，Receptionist 和 Scheduling 的配合先在这类客户里验证。</p>
-      </div>
-      <div class="card">
-        <h3>美容师不加价，是直接丢掉的收入</h3>
-        <p>Matt 和 Wags and Whiskers 都提到。系统显示起步价，没有最低价限制，也没有提示。美容师当面不好意思开口。</p>
-        <p class="muted small">对 agent：一件很小的事，结账前给出加价建议和理由。属于做完告知，前台可以改回去。已补进 Job 6。</p>
-      </div>
-      <div class="card">
-        <h3>商家给权限是一步一步给的</h3>
-        <p>上门美容的商家对线上预约谨慎，先开请求制，或者暂时不开。他们连顾客自己下单都要先看一眼。</p>
-        <p class="muted small">对 agent：新商家的默认档位应该是先确认，跑顺了再逐件放开到做完告知。三级之间要能逐件切换。</p>
-      </div>
-      <div class="card">
-        <h3>对客户说什么，是品牌问题</h3>
-        <p>The Dog Yard 的老板因为界面上改不掉的 Pet 字样和预约跳转不满。Matt 担心给去世的宠物发提醒。</p>
-        <p class="muted small">对 agent：Receptionist 代表商家说话，称呼、语气、哪些人不能联系，都要让老板定。这是只留一个对客出口的另一个理由。</p>
-      </div>
-      <div class="card">
-        <h3>配置本身是一件可以交给 agent 的活</h3>
-        <p>客户换系统的头号原因是改配置要找客服、等三四周。自助配置打动了他们，但体型档不能在前面插入、新增品种要逐条服务去加，两家卡在这里。</p>
-        <p class="muted small">对 agent：这不在一周的 15 件里，是上线期的 job。老板说要改什么，agent 改好并列出影响了哪些服务。</p>
-      </div>
-      <div class="card">
-        <h3>有的客户要的是接口</h3>
-        <p>Pete 明说原系统够用，他要别人没有的技术能力，最初在找能接 RFID 和人脸识别的系统。演示里这一点没有被回应。</p>
-        <p class="muted small">对 agent：和 Brian 自己搭 bot 是同一类客户。对商家自己的 agent 开放可靠的读写接口，是内嵌 agent 之外的另一条路。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="cases">
-  <div class="wrap">
-    <h2>七个外部案例</h2>
-    <p class="lede">两份是 MoeGo 自己的宠物商家案例，三份是 Zenoti 的美发和医美门店案例，两份是 Klaviyo 的宠物电商案例。它们都是厂商发布的成功故事，数字是厂商口径，这里用来看别人把哪件 job 做出了结果、靠的是什么机制。能落到具体 job 的证据已补进上面的列表，标着「外部案例」。</p>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr><th>案例</th><th>业务</th><th>做的事</th><th>对应的 job</th><th>厂商给的结果</th></tr></thead>
-        <tbody>
-          <tr><td><a href="https://www.moego.pet/blog/ruff-life-abandoned-booking-list">Ruff Life</a><br><span class="small muted">MoeGo，2023</span></td><td>上门美容，18 位美容师、13 辆车</td><td>老板盯着弃单名单，一出现就发一条模板短信，不打电话。邮件一个月只发两次</td><td>05 把来问的人变成预约<br>15 做活动</td><td>30 天 332 条弃单追回 121 条，22,935 美元。一封节日邮件带来 310 个预约，打开率 53%</td></tr>
-          <tr><td><a href="https://www.moego.pet/blog/klos-fine-pet-salon">KLŌS Fine Pet Salon</a><br><span class="small muted">MoeGo，2026</span></td><td>高端美容店，单店</td><td>13 条自动 workflow，结账自动要评价，自动提醒，会员和套餐。SEO、广告、社媒外包给专业团队</td><td>12 让到周期的客人回来<br>03 要评价<br>02 追确认</td><td>前三条 workflow 带来 1,100 多个预约。160 条 Google 评价。No-show 接近零</td></tr>
-          <tr><td>Willo Salons<br><span class="small muted">Zenoti，年份未注明</span></td><td>美发，4 店</td><td>按到店频率分群，给几个月甚至几年没来的客人发带优惠的短信</td><td>12 的延伸：激活沉睡客户</td><td>带回 324 位客人，其中流失客人贡献 36,140 美元</td></tr>
-          <tr><td>Trifecta Med Spa<br><span class="small muted">Zenoti，2020</span></td><td>医美，4 店</td><td>按谁用过什么服务、什么时候用的分群，同时跑约 12 个活动：叫回老客，推荐相近的新服务</td><td>12 的延伸<br>06 里的增购</td><td>3 个月带回 260 位客人，30% 的收入受活动影响</td></tr>
-          <tr><td>Buff Wax Spot<br><span class="small muted">Zenoti，2025–2026</span></td><td>脱毛，3 店</td><td>AI 接待接住店休日、下班后和忙时的未接来电，能约、改、取消，并推荐加项。通话有文字记录和摘要</td><td>05 把来问的人变成预约</td><td>74% 的未接来电被 AI 接住，63% 不用人处理，33% 变成预约，加项接受率 40%</td></tr>
-          <tr><td><a href="https://www.klaviyo.com/uk/customers/case-studies/hellopets-wooof">HelloPets</a><br><span class="small muted">Klaviyo，2025</span></td><td>宠物粮电商，4 国</td><td>让主人登记狗的名字、品种、生日、过敏。按预测的下次购买日发补货提醒。生日前送礼。投广告时排除老客</td><td>12 让到周期的客人回来</td><td>荷兰站自动流程收入同比涨 39%</td></tr>
-          <tr><td><a href="https://www.klaviyo.com/uk/customers/case-studies/petstop-shopper-recapture">Petstop</a><br><span class="small muted">Klaviyo，2024</span></td><td>宠物用品，13 家大店加电商</td><td>浏览、加购、结账三处的弃单各一套邮件，AI 生成商品推荐，每封都推订阅，限时折扣</td><td>05 的弃单部分<br>15 做活动</td><td>弃单流程收入同比涨 28.9%，客户终身价值涨 39%</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="pains" style="margin-top:18px">
-      <div class="card root">
-        <h3>七个案例都从名单出发，没有一个从空档出发</h3>
-        <p>召回、弃单、补货提醒，起点都是一群人：多久没来的、没下完单的。Newson 的做法反过来，先有一个明天就作废的空档，再找最合适的人。</p>
-        <p class="muted small">对 agent：从空档出发的填空档是别家没在卖的东西。代价是它没有现成的数字可以引用，要自己跑出来。</p>
-      </div>
-      <div class="card root">
-        <h3>弃单的头两个原因是供给问题</h3>
-        <p>Ruff Life 问出来的原因：想尽快约，没有合适的时段，要去找疫苗记录，被打断了。前两条靠催是催不回来的，要拿出一个更近的时段。</p>
-        <p class="muted small">对 agent：弃单追回要 Receptionist 和 Scheduling 一起做。弃单的人也是填空档时最好的候选，这两件 job 是同一个匹配问题的两头。</p>
-      </div>
-      <div class="card">
-        <h3>回得快这件事，现在靠老板自己熬</h3>
-        <p>Ruff Life 的老板说要立刻回，晚上 10 点也回。Buff Wax Spot 每周店休两天，多数来电的人不留言，店里以前根本不知道丢了什么。</p>
-        <p class="muted small">对 agent：全天在线是 Receptionist 最直接的价值。Buff Wax Spot 的 33% 未接来电变成预约，可以当 AI 接待的参照数字。</p>
-      </div>
-      <div class="card">
-        <h3>固定天数的提醒已经有效，按个人周期是下一步</h3>
-        <p>KLŌS 按 60、45、28 天这样的固定节点发，三条 workflow 就带来 1,100 多个预约。HelloPets 往前走了一步，按每位客户预测的下次购买日触发。</p>
-        <p class="muted small">对 agent：Job 12 里按每位客人自己的间隔判断到期，在电商已经是成熟做法。美容有体型、毛况和季节，数据比补货更丰富。</p>
-      </div>
-      <div class="card">
-        <h3>搭建和维护这些流程，本身是一份工作</h3>
-        <p>KLŌS 配了 13 条 workflow，还把 SEO、广告、社媒外包给专业团队。Trifecta 同时跑 12 个活动，说多数软件连一个都撑不住。HelloPets 团队小，要的是自己就能用。</p>
-        <p class="muted small">对 agent：商家愿意为营销知识和代为执行付钱，现在付给了外包。Agent 接的是配置和运行这些流程的活，商家只给目标和上限。</p>
-      </div>
-      <div class="card">
-        <h3>加项在预约对话里卖得出去</h3>
-        <p>Buff Wax Spot 的 AI 接待在约的过程中推荐加项，40% 被接受。Trifecta 给老客推荐和常做项目相近的服务。Petstop 每封邮件都带上订阅。</p>
-        <p class="muted small">对 agent：增购不用单独发一轮消息，放进 Receptionist 已经在进行的对话里。和客户通话里美容师不加价是同一个机会。</p>
-      </div>
-      <div class="card">
-        <h3>商家怕打扰客人，解法是克制</h3>
-        <p>Ruff Life 的老板起初觉得追弃单像骚扰。他后来的做法是一条短消息、不打电话、邮件一个月两次、每封有明确目的，打开率过半。</p>
-        <p class="muted small">对 agent：联系频率上限、只发一条、不追问，应该是出厂默认值。这也是对客户只留一个出口的理由。</p>
-      </div>
-      <div class="card">
-        <h3>投放变贵，大家都回头做手里的客户</h3>
-        <p>Petstop 遇到获客成本一年涨 60%，HelloPets 明说不想反复花钱把同一批客人买回来，并在投放时排除老客。KLŌS 把评价当成被 AI 助手推荐的资本。</p>
-        <p class="muted small">对 agent：和先激活已有需求、获客放后面的排序一致。Growth 做获客时先排除已有客户，评价要当成获客的一部分来做。</p>
-      </div>
-    </div>
-    <p class="small muted" style="margin-top:14px; max-width:52em">读这些数字要留意三点。它们是厂商挑出来的成功客户。追回、带回、受影响这些口径都没有区分本来就会回来的客人，所以不能当增量。三份 Zenoti 案例不是宠物行业，两份 Klaviyo 案例卖的是商品，补货周期比预约简单，没有产能上限。</p>
-  </div>
-</section>
-
-<section id="agents">
-  <div class="wrap">
-    <h2>五个 agent，各对一个结果负责</h2>
-    <p class="lede">前四个的分工来自那段 ChatGPT 对话，Bookkeeper 是我按 Brian 的 Penny 补的。划分的原则是把谁对结果负责和谁动手执行分开。每个 agent 是几件小事的分组，商家开关的是「取消后自动补位」这样的一件事。</p>
-    <div class="agents">
-      <div class="agent a-am">
-        <h3>Assistant Manager</h3>
-        <p class="own">发现经营缺口，定优先级</p>
-        <div><div class="k">包含的事</div><ul><li>晨间简报</li><li>异常和事故的时间线</li><li>收入变化诊断</li><li>把各 agent 的待批事项汇成一批</li></ul></div>
-        <div><div class="k">不做</div>不直接联系客户，不改日历</div>
-        <div><div class="k">Brian 的对应</div>没有。Brian 本人在做</div>
-      </div>
-      <div class="agent a-sch">
-        <h3>Scheduling</h3>
-        <p class="own">让供给可行且高效</p>
-        <div><div class="k">包含的事</div><ul><li>按历史估时长</li><li>确认空档能接什么单</li><li>路线和到达时间</li><li>缺勤、故障后的重排方案</li></ul></div>
-        <div><div class="k">不做</div>不决定找哪位客户</div>
-        <div><div class="k">Brian 的对应</div>Tilly</div>
-      </div>
-      <div class="agent a-gr">
-        <h3>Growth</h3>
-        <p class="own">在产能浪费之前造出需求</p>
-        <div><div class="k">包含的事</div><ul><li>为空档选人排序</li><li>到周期的复购</li><li>激活沉睡客户</li><li>增购、评价和社媒</li><li>获客投放</li></ul></div>
-        <div><div class="k">不做</div>不亲自和客户对话，但要知道最后有没有产生收入</div>
-        <div><div class="k">Brian 的对应</div>Phill、Molly，Reese 的一部分</div>
-      </div>
-      <div class="agent a-rec">
-        <h3>Receptionist</h3>
-        <p class="own">把意向变成预约</p>
-        <div><div class="k">包含的事</div><ul><li>接电话、回消息</li><li>建预约、改期、取消</li><li>催确认、收表单</li><li>所有对客户的通知</li></ul></div>
-        <div><div class="k">不做</div>不决定该主动找谁</div>
-        <div><div class="k">Brian 的对应</div>Sadie、Page，Reese 的一部分</div>
-      </div>
-      <div class="agent a-bk">
-        <h3>Bookkeeper</h3>
-        <p class="own">账对得上，钱收得回</p>
-        <div><div class="k">包含的事</div><ul><li>拆账入账</li><li>追未付款</li><li>算薪草稿</li><li>按来源记收入</li></ul></div>
-        <div><div class="k">不做</div>不发薪，不改价</div>
-        <div><div class="k">Brian 的对应</div>Penny</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="rules">
-  <div class="wrap">
-    <h2>六条协作规则</h2>
-    <p class="lede">Brian 的七个 bot 已经在互相接力，问题出在接力的方式上：五条链里只有一条有人做决定，任务没有状态。下面每条规则对应一个已经看到的问题。</p>
-    <div class="rules">
-      <div class="card"><h4>一块共享看板</h4><p>每个任务有负责的 agent、状态和到期时间，分成需要你处理、进行中、已完成。人和 agent 看的是同一块。</p><p class="muted small">针对：审批在 email 里，没答复的只能下一封再发一遍。</p></div>
-      <div class="card"><h4>靠事件接力</h4><p>预约取消是一个事件，Scheduling 和 Growth 各自订阅它。Agent 之间不用互相发消息问。</p><p class="muted small">针对：Molly 回评论前要去问 Sadie 有没有空档。</p></div>
-      <div class="card"><h4>对客户只有一个出口</h4><p>所有发给客户的消息都由 Receptionist 发，它能看到这位客户最近收过什么。Growth 提出请求，不直接发。</p><p class="muted small">针对：两套自动化都有 Rebook reminder，同一位客人可能被提醒两次。</p></div>
-      <div class="card"><h4>按能否撤回分级</h4><p>读和起草直接做，能撤回的做完告知，撤不回的先确认。取消和补位之间留一段可以撤销的时间。</p><p class="muted small">针对：Sadie 读错一条消息，错误会经 Phill 传到另一位客户。</p></div>
-      <div class="card"><h4>成批审批，默认不动</h4><p>待批事项汇成一批，每条带依据，可以回 Yes、No 或改数字。不回就不改，到期自动作废，谁批的有记录。</p><p class="muted small">针对：照 Tilly 那封 email 的优点做，补上它没有的状态。</p></div>
-      <div class="card"><h4>结果要回传</h4><p>预约、完成服务、收入三步都回到发起的 agent。Growth 按收入调整下一轮选人，不按发了多少条消息。</p><p class="muted small">针对：传统营销只看点击和线索，不知道给商家带来了什么。</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="scenarios">
-  <div class="wrap">
-    <h2>三个场景走查</h2>
-    <p class="lede">每行是一个参与方，从左到右是先后顺序。黑框是人做决定的步骤。场景里的时间、人名和数字是示意，不是真实数据。</p>
-    <div class="tabs" id="scTabs" role="tablist"></div>
+    <h2>Agent 协作工作流</h2>
+    <p class="lede">按 Pods 表里六个岗位和 37 件 core job 的分工，还原每类事件里 agent 怎么接力。每行是一个参与方，从左到右是先后顺序，每步右上角是它对应的 job 编号。黑框是人做决定的步骤。场景里的时间和数字是示意。</p>
+    <div class="evpick" id="evpick"></div>
+    <div class="wf-head" id="wfHead"></div>
     <div class="lanes-wrap"><div class="lanes" id="lanes"></div></div>
-    <div class="sc-notes" id="scNotes"></div>
-  </div>
-</section>
+    <div class="grid3" id="wfNotes"></div>
 
-<section id="first">
-  <div class="wrap">
-    <h2>先做哪件：填空档</h2>
-    <p class="lede">白板上「先做哪条线」还是待确认，当时的猜测是先老客线。ChatGPT 对话的结论一致，并且落到了一件具体的 job 上。下表是它和获客投放的对比。</p>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr><th></th><th>填空档（激活已有需求）</th><th>获客投放</th></tr></thead>
-        <tbody>
-          <tr><td>需求证据</td><td>Newson 在手工做，Brian 搭了 Phill，另有两家每天有人在做</td><td>Newson 二十年来第一次需要，还没想清楚做法</td></tr>
-          <tr><td>外部案例</td><td>七个案例里六个在做已有客户的召回、弃单和复购，都有回报。但都是从名单出发，没有从空档出发的</td><td>Petstop 和 HelloPets 都因为投放变贵而减少依赖</td></tr>
-          <tr><td>MoeGo 的数据优势</td><td>强：预约、客户、服务、员工、交易都在手里</td><td>部分依赖外部平台</td></tr>
-          <tr><td>多久见效</td><td>当天或次日</td><td>观察周期更长</td></tr>
-          <tr><td>结果能否验证</td><td>能追到具体预约</td><td>归因链路更长</td></tr>
-          <tr><td>用到几个 agent</td><td>Scheduling、Growth、Receptionist 三个都要配合，正好验证协作规则</td><td>主要是 Growth</td></tr>
-        </tbody>
-      </table>
+    <h2 class="section-gap">实例：Brian 的八个 bot 现在怎么配合</h2>
+    <p class="lede">Brian 用一周多的时间在 Grok 上搭了八个 bot，每个有自己的 MoeGo 账号，通过浏览器操作界面。下面是它们和 Pods 表的对应，以及通话里讲到的配合方式。英文是通话原话。</p>
+    <div class="tbl-wrap"><table class="bots">
+      <thead><tr><th>Bot</th><th>做什么</th><th>对应的 core job</th></tr></thead>
+      <tbody>
+        <tr><td><b>Chief</b></td><td>管其他 bot：看用量，防止互相踩，建议该再加哪个 bot，出一张对话数、预约数、加项数和收入的看板</td><td><span class="jobno p6">6.1</span> 最接近。Pods 表里没有管理其他 agent 这件 job</td></tr>
+        <tr><td><b>Tilly</b></td><td>按历史签到签退时间缩短预约时长，把后面的预约前移</td><td><span class="jobno p1">1.3</span> <span class="jobno p6">6.2</span></td></tr>
+        <tr><td><b>Sadie</b></td><td>每 15 分钟看一遍消息，回复、约时间、按 48 小时政策取消</td><td><span class="jobno p1">1.1</span> <span class="jobno p1">1.2</span> <span class="jobno p1">1.6</span></td></tr>
+        <tr><td><b>Phil</b></td><td>找今天起三天的空档，按路线依次联系 Waitlist、老客、潜在客户</td><td><span class="jobno p1">1.4</span></td></tr>
+        <tr><td><b>Paige</b></td><td>夜里处理 intake form 和疫苗记录，并进客户档案</td><td><span class="jobno p1">1.5</span></td></tr>
+        <tr><td><b>Molly</b></td><td>从美容师发的照片里挑图发社媒，回评论，把想约的人交给 Sadie</td><td><span class="jobno p5">5.3</span> <span class="jobno p5">5.4</span> <span class="jobno p5">5.5</span></td></tr>
+        <tr><td><b>Penny</b></td><td>在 QuickBooks 里把每笔交易拆成销售、小费、税，记支出，月度对账</td><td><span class="jobno p3">3.3</span> <span class="jobno p3">3.7</span></td></tr>
+        <tr><td><b>Reese</b></td><td>处理定期预约申请，夜里给快用完的定期预约续排</td><td><span class="jobno p5">5.1</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted" style="margin-top:8px">八个 bot 里五个落在 Receptionist 的 job 上。Care coordinator 和 HR operator 没有对应的 bot。他还想加的两个：接电话的，和按里程提醒车辆保养的。</p>
+    <div class="grid3">
+      <div class="card"><h3>问不到老板就升级到团队群</h3><p class="bq" lang="en">If I don't answer you within 10 minutes, post the question onto the WhatsApp [...] office chat page.</p><p>bot 和老板在 Grok 里对话，和办公室团队在 WhatsApp 里对话。问题有了去处，老板不用一直守着。</p></div>
+      <div class="card"><h3>人在聊，bot 不插话</h3><p class="bq" lang="en">If they see that [a staff member] is [...] talking to a client already within the messenger, they won't message it. They [...] go to the office chat and say, hey, do you need me to help and take this over?</p><p>下班后有客人回复，bot 会先问能不能接。Brian 打算定成规则：5 点以后直接回。</p></div>
+      <div class="card"><h3>bot 之间互相交接</h3><p class="bq" lang="en">Sadie and Phil are probably two of the most important people that I have.</p><p>Molly 在 Facebook 上收集信息，Sadie 查时间并建预约，Molly 再回客人。Phil 的名额满了，Sadie 给后来的人报下一个时间。</p></div>
+      <div class="card"><h3>指令被按字面执行</h3><p class="bq" lang="en">They take things as literal as possible.</p><p>规则是相邻预约在 10 英里或 10 分钟内。当天只有一单时，bot 只在那一单周围找，忽略了车从办公室出发、沿路都能接。Brian 补了一句起点和终点才解决。</p></div>
+      <div class="card"><h3>团队看不到老板和 bot 说了什么</h3><p class="bq" lang="en">They don't see everything that I am saying or I am doing or they're presenting to me. [...] it's not like a shared screen, which is what I'd like it to be.</p><p>员工能问 bot 问题，但看不到老板下过的指令。他想要一块所有人都能看的屏，按 bot 分开列任务。</p></div>
+      <div class="card"><h3>一个 bot 只做一件事</h3><p class="bq" lang="en">It just helps me organize things a little bit better [...] if I'm going into this particular bot, I know what they're doing.</p><p>他从 Sadie 开始，一个个加。分开的好处是他知道每个 bot 会来问什么。</p></div>
+      <div class="card"><h3>上手一周，八成一次到位</h3><p class="bq" lang="en">80% of it was pretty good right at front, and then there was 20% of the time over the last [...] week of just refining and refining.</p><p>他清楚排班和办公室团队每天做什么，所以知道该让 bot 做什么。最近两天已经不用一直盯着。30 美元的套餐两天用完，他加了额度，认为值得。</p></div>
+      <div class="card"><h3>bot 走界面，不走 API</h3><p class="bq" lang="en">I need to make sure that all the functionality is available through the API, and I know all the functionality is not always available through the API.</p><p>bot 各自开着浏览器窗口操作 MoeGo，内存不够就变慢。他愿意部分功能走 API，其余继续走界面，前提是先知道哪些能走。</p></div>
+      <div class="card"><h3>Chief 给 MoeGo 提的清单</h3><p>解决慢的问题；提供 API 或 webhook；两家公司之间切换更容易；找空档的接口；intake form 遇到相同手机号时提示合并；批量改定期预约的价格；礼品卡付款；班次设置和日历一致；节假日加费和停约日；日历上显示偏好美容师；批量编辑预约。</p></div>
     </div>
-    <div class="steps3">
-      <div class="card"><h4>第 1 天：学这件事</h4><p>请商家打开后台，演示最近 3 到 5 次填空档是怎么做的。记下判断逻辑、约束和例外，尤其是哪些人符合筛选条件但不会去联系。</p></div>
-      <div class="card"><h4>第 2 天：模拟判断</h4><p>读真实的未来空档和客户历史，让 agent 给出候选排序和理由，和商家自己的判断逐条比。</p></div>
-      <div class="card"><h4>第 3 天：跑一次真的</h4><p>商家审核后联系真实客户，由 Receptionist 完成预约，记录 agent 判断对和错的地方。</p></div>
-    </div>
-    <div class="metrics">
-      <span>Agent 促成的预约数</span><span>目标空档的填充率</span><span>收回的收入</span><span>人工介入的比例</span>
-    </div>
-    <p class="small muted" style="margin-top:12px; max-width:52em">要留意一点：一位本来下周就会约的客人被挪到明天，不等于多了一单收入。要看他原来的时段有没有再被卖出去，或者用对照组来算真正的增量。</p>
-  </div>
-</section>
 
-<section id="open">
+    <h2 class="section-gap">所有工作流共用的六条规则</h2>
+    <p class="lede">前三条来自 Pods 表自己列的 open points，后三条来自 Brian 的 bot 暴露出的问题。</p>
+    <div class="grid3">
+      <div class="card"><h3>每位客户一个联系上限</h3><p>1.4 填空档和 5.2 填淡日会联系同一批客户，5.1 叫回老客也是。三件 job 共用一份联系记录和一个上限。</p><p class="small muted">表里原话：They need one shared contact limit per client.</p></div>
+      <div class="card"><h3>谁定规则，谁执行，分开</h3><p>单位产能收入由 6.5 定规则，1.3 和 1.4 执行，5.2 用优惠配合。Assistant manager 不改日历，Receptionist 不改价格。</p></div>
+      <div class="card"><h3>记录要几乎不费力</h3><p>Care coordinator 的四件监督类 job 都靠 2.3 的记录。美容师双手被占，记录只能靠语音、照片和自动生成。</p></div>
+      <div class="card"><h3>按能否撤回分三级</h3><p>读和起草直接做，能撤回的做完告知，撤不回的先确认。表里也点了 3.2 发薪和 3.3 关账难以撤回。</p></div>
+      <div class="card"><h3>一块共享看板，靠事件接力</h3><p>每个任务有负责的 agent、状态和到期时间。上一步完成是下一步的触发，agent 之间不靠互相发消息。</p></div>
+      <div class="card"><h3>结果回到发起方</h3><p>预约、完成服务、收款三步都回传。Marketer 按收入调整下一轮，Assistant manager 的周报用的是同一份数。</p></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="panel-agents" role="tabpanel" aria-labelledby="tab-agents" hidden>
   <div class="wrap">
-    <h2>待核实</h2>
+    <h2>六个 Agent 档案</h2>
+    <p class="lede">岗位、job 定义和指标来自 Pods 表。解决的痛点来自页签一的证据。需要的数据、知识库和流程是我按这些 job 推出来的建议，不是表里的内容。</p>
+    <div class="agnav" id="agnav"></div>
+    <div id="agents"></div>
+
+    <h2 class="section-gap">六个 agent 共用的底座</h2>
+    <p class="lede">下面这些每个 agent 都要用，适合先建一次。</p>
+    <div class="grid3">
+      <div class="card"><h3>客户和宠物档案</h3><p>品种、毛况、体型、疫苗、行为标签、历史备注、每次实际用时、偏好的美容师、语言。六个 agent 都读，Receptionist 和 Care coordinator 写。</p></div>
+      <div class="card"><h3>商家自己的政策</h3><p>表里叫 local operation level：营业时间、价格、服务范围、取消和订金、折扣上限、接什么品种体型。每家店自己定，agent 照着做。</p></div>
+      <div class="card"><h3>联系记录和授权</h3><p>每位客户最近收过什么、回了什么、是否退订、哪些人不能联系。所有对外消息先查这里。</p></div>
+      <div class="card"><h3>品牌语气</h3><p>称呼、措辞、哪些词不用。The Dog Yard 的老板因为改不掉的字样不满，KLŌS 刻意不用 luxury 和 spa。</p></div>
+      <div class="card"><h3>审批矩阵</h3><p>哪类动作直接做、做完告知、先确认，各由谁批。新商家默认从先确认开始，逐件放开。</p></div>
+      <div class="card"><h3>任务看板和审计</h3><p>谁发起、谁批准、做了什么、结果如何。出错时能查到，周报也从这里出。Brian 想要的就是这块：全团队都能看，按 agent 分开列。</p></div>
+      <div class="card"><h3>规则库和冲突检查</h3><p>老板口头给的规则要存下来，能看、能改。和系统资料冲突时先问，不默认听口头的。Brian 的 cat groomer 就是这样出的错。</p></div>
+      <div class="card"><h3>人和 agent 的交接</h3><p>人在处理的对话 agent 不插手，人可以接管再交回，问不到人时有固定的升级去处和时限。</p></div>
+      <div class="card"><h3>给 agent 用的接口</h3><p>找空档、批量改价、批量改预约这类动作要有 API。Brian 的 bot 现在靠浏览器点界面，又慢又占内存。</p></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<section class="tail">
+  <div class="wrap">
+    <h2 style="margin-bottom:10px">待核实</h2>
     <div class="open-q">
-      <p><b>频率和耗时没有数字。</b>15 件 job 的节奏来自白板的旅程图。每周发生几次、每次花多久、多少空档最后没填上，几份材料都没有。这决定了先做哪件的排序是否站得住。</p>
-      <p><b>Newson 的访谈我只读到转述。</b>原始笔记不在这几份材料里，引用的内容以 ChatGPT 对话里的复述为准。</p>
-      <p><b>客户通话我读的是合并总结。</b>六场通话的转录不在材料里。总结页自己也写明样本只有六家，规律需要更多通话验证。</p>
-      <p><b>外部案例是厂商的宣传材料。</b>数字没有对照组，三份不是宠物行业。KLŌS 那篇我读到的正文在结尾谈 AI 的一段被截断了，最后几句没读到。Willo 的数字印在图片里，我是从页面图像上读的。</p>
-      <p><b>Agent 的分工不是定案。</b>前四个是对话里的提议，Bookkeeper 是我补的。白板上「落地由谁做，Receptionist 还是 Marketing」仍待确认，本页按 Receptionist 成单来画。</p>
-      <p><b>取消要不要先确认。</b>本页把意思明确的取消算作做完告知，留撤销时间。Brian 的 Sadie 是直接取消，他还没为出错付过代价。</p>
-      <p><b>寄养和日托没有覆盖。</b>白板的旅程图只画了美容和上门。寄养的产能是房间和笼位，填空档的判断逻辑是否一样，需要另找商家验证。</p>
-      <p><b>外部系统能接到哪一步。</b>QuickBooks、社媒、WhatsApp 的连接在合规上是否可行，对比页里也是未决问题。Job 3 和 4 的方案取决于它。</p>
+      <p><b>部分来源没有英文原文。</b>白板和六家客户通话的合并总结，我手里只有中文整理稿，按中文原样引用。Brian 的内容已换成 12 月 8 日通话的英文原话，只留了一条转录里没有的中文笔记。</p>
+      <p><b>Brian 的转录是自动听写。</b>我改了明显的听写错误（Mogo 写回 MoeGo，Gronk 写回 Grok），省略处用 [...]，补的词放在方括号里。转录把排时长和续约的两个 bot 都写成 Lily，这里沿用录像笔记里的 Tilly 和 Reese，名字需要你确认。员工和客户的名字没有写进页面。</p>
+      <p><b>Newson 的话是转述里的引文。</b>英文原话取自那段 ChatGPT 对话对访谈笔记的引用，访谈笔记本身我没读到。对话里由 ChatGPT 概括的句子单独标了出来。</p>
+      <p><b>第三方案例只摘了短句。</b>Zenoti 和 Klaviyo 的案例是对方的出版物，每处只引一小句并注明出处。MoeGo 自己博客的两篇引得更完整。数字都是厂商口径，没有对照组。</p>
+      <p><b>数据、知识库和工作流是建议。</b>Pods 表只定义了 job、触发、完成和指标。页签二的步骤顺序和页签三的数据、知识库清单是我推出来的。</p>
+      <p><b>频率和耗时仍然没有数字。</b>每类事件一周发生几次、花多久，所有材料都没有。</p>
+      <p><b>和上一版的分工不同。</b>上一版按 ChatGPT 对话分成 Scheduling、Growth 等五个 agent。这一版按 Pods 表：排当天计划和填空档归 Receptionist，叫回老客和填淡日归 Marketer，新增了 Care coordinator 和 HR operator。</p>
     </div>
   </div>
 </section>
-
-<footer>
-  <div class="wrap">各 job 的级别、agent 归属、「对 agent」的解读和标了「推断」的内容代表整理者的判断。场景走查里的数据是示意。</div>
-</footer>
+<footer><div class="wrap">各事件的分类、AI 能做什么、级别、工作流步骤和 agent 档案里的建议代表整理者的判断。</div></footer>
 
 <script>
-const AG = {
-  am:  { n: 'Assistant Manager', c: 'a-am' },
-  sch: { n: 'Scheduling', c: 'a-sch' },
-  gr:  { n: 'Growth', c: 'a-gr' },
-  rec: { n: 'Receptionist', c: 'a-rec' },
-  bk:  { n: 'Bookkeeper', c: 'a-bk' }
+const POD = {
+  p1: { n: 'Receptionist', zh: '接待' },
+  p2: { n: 'Care coordinator', zh: '护理协调' },
+  p3: { n: 'Finance operator', zh: '财务' },
+  p4: { n: 'HR operator', zh: '人事' },
+  p5: { n: 'Marketer', zh: '营销' },
+  p6: { n: 'Assistant manager', zh: '副手' }
 };
-const ROLES = { owner: '店主和店长', desk: '前台', groomer: '美容师', van: '上门美容师' };
+const SRC = {
+  nw: { n: 'Newson 访谈', d: '上门美容，经营 20 年', via: '经 ChatGPT 对话引用' },
+  gp: { n: 'ChatGPT 对话', d: '对访谈的概括，不是商家原话' },
+  br: { n: 'Brian 录像笔记', d: '上门美容，自己搭了七个 bot', zh: 1 },
+  bt: { n: 'Brian 通话转录', d: '2026-12-08，上门美容，St. Louis 和 Kansas City' },
+  wb: { n: 'MoeGo 白板', d: '旅程图和功能分析', zh: 1 },
+  cc: { n: '六家客户通话总结', d: '销售演示和上线会', zh: 1 },
+  pd: { n: 'Pods 表', d: 'Roles and core jobs' },
+  rl: { n: 'Ruff Life', d: 'MoeGo 博客，2023，上门美容 13 辆车', u: 'https://www.moego.pet/blog/ruff-life-abandoned-booking-list' },
+  kl: { n: 'KLŌS Fine Pet Salon', d: 'MoeGo 博客，2026，高端美容店', u: 'https://www.moego.pet/blog/klos-fine-pet-salon' },
+  zw: { n: 'Willo Salons', d: 'Zenoti 案例，美发 4 店' },
+  zt: { n: 'Trifecta Med Spa', d: 'Zenoti 案例，2020，医美 4 店' },
+  zb: { n: 'Buff Wax Spot', d: 'Zenoti 案例，2025–2026，脱毛 3 店' },
+  kh: { n: 'HelloPets', d: 'Klaviyo 案例，宠物粮电商', u: 'https://www.klaviyo.com/uk/customers/case-studies/hellopets-wooof' },
+  kp: { n: 'Petstop', d: 'Klaviyo 案例，宠物用品 13 店', u: 'https://www.klaviyo.com/uk/customers/case-studies/petstop-shopper-recapture' }
+};
 const LV = { 1: '直接做', 2: '做完告知', 3: '先确认' };
-const SRC = { wb: '白板', br: 'Brian 笔记', nw: 'Newson 访谈', cc: '客户通话', cs: '外部案例', inf: '推断' };
-const RHY = [
-  { id: 'daily', n: '每天', d: '一天走一遍', kind: 'solid' },
-  { id: 'order', n: '每单循环', d: '每服务一只宠物转一圈', kind: 'loop' },
-  { id: 'intr',  n: '随时打断', d: '没有固定时间', kind: 'dash' },
-  { id: 'weekly', n: '每周', d: '一周一次，或按发薪期', kind: 'bar' },
-  { id: 'monthly', n: '每月', d: '落在其中一周', kind: 'month' }
+
+/* 十类事件 */
+const EV = [
+  { id: 'inbound', t: '有人来问：来电、消息、线上预约', rhy: '每单', sub: '包括没下完单就离开的人',
+    jobs: ['1.1', '5.3', '1.7'],
+    q: [
+      ['zb', `inbound calls went unanswered — and most of those callers never left a voicemail`],
+      ['rl', `Need an appointment ASAP
+Not enough suitable openings
+Need to grab pet info (vaccine records, vet info, etc)
+Got distracted`],
+      ['rl', `Even if it's 10:00 at night, I'm messaging somebody because if I wanted an appointment and couldn't get one and they messaged me back saying 'hey, I can get you in.' To those clients, I look like a hero now. So yes, I focus on that Abandoned Booking List like it's my job.`],
+      ['kl', `not as a replacement for his Front of House team, but as a supplement for calls the team can't get to in real time`],
+      ['bt', `Yesterday was an insane day, and we were missing calls and going into voicemail and things of that nature. I need an AI agent to pick up the phone and start scheduling some of those appointments.`],
+      ['bt', `We have 17,000 open chats right now. [...] when they finally get back to it, a client says sorry, you guys took too long, I found somebody else.`],
+      ['bt', `[Molly] will capture their information, give it to Sadie, Sadie will then look at first available, tell Molly. Molly will respond to that client or that person on Facebook to say, hey, based on your information and everything, we have availability on Friday at 2:00.`],
+      ['bt', `In full transparency, if it doesn't happen with you guys soon, I will definitely be reaching out to them.`],
+      ['cc', 'Matt 要翻 24 个美容师的日历才能找到空档。波士顿机构每条预约请求都要人工复核资格。']
+    ],
+    an: ['需求其实一直在进来，丢在三个地方：没人接的电话、回得慢的消息、下到一半的线上预约。Buff Wax Spot 以前根本不知道丢了多少，因为来电的人不留言。',
+         'Ruff Life 问出来的弃单原因，前两条是想尽快约和没有合适的时段。这是供给问题，靠催解决不了，要拿出一个更近的时段。',
+         '规模大的商家还多一层：每条请求要人工看资格，找一个空档要翻几十份日历。',
+         'Brian 每天收到几千条消息，积压着 17,000 个没关的对话，回慢了客人就找了别家。他的 bot 已经接住了消息和 Facebook 留言，只剩电话没人接。一年前他看过的语音产品接不进 MoeGo，只能记下来电信息。现在有三四家接了 API，他明说 MoeGo 不快点做就去找它们。'],
+    ai: [['全天接电话和消息，回答营业时间、价格、流程这类问题', 2],
+         ['按体重、品种、标签判断这只宠物能约什么，按品种和毛况报价', 2],
+         ['在路线和美容师的约束里找时段，给出两三个选择并建预约', 2],
+         ['弃单的人立刻跟一条短消息，带上一个更近的时段', 2],
+         ['社媒留言里想约的人，收集信息后直接在原渠道报出可约时间并成单', 2]],
+    ref: 'Buff Wax Spot 的 AI 接待接住 74% 的未接来电，33% 变成预约。Ruff Life 30 天追回 332 条弃单里的 121 条。' },
+
+  { id: 'cancel', t: '客户取消或改期，空档出现', rhy: '随时', sub: '短时间内就会作废的空档',
+    jobs: ['1.2', '1.3', '1.4'],
+    q: [
+      ['nw', `It takes a long time to fill one particular spot.`],
+      ['nw', `Miguel has an opening tomorrow at 10 AM. Find me a client within five miles of his nearby appointment.`],
+      ['nw', `Find me three or four Spanish-speaking clients who have one dog, take less than two hours, have been serviced by Miguel or the specified groomer before, and are around 45–60 days since their last appointment. They are probably due right now. Send them a text.`],
+      ['pd', `Refill a booked slot that is cancelled or freed at short notice, from clients who can take it, before the cut-off.`],
+      ['bt', `If somebody cancels an appointment that is outside the 48 hour policy that we have, she'll cancel it, she'll do all of that stuff. And then if she notices something that she can't handle, she then sends a note [...] into WhatsApp within our team.`],
+      ['bt', `He does it three ways. One is [...] the waitlist. If we can fill the waitlist, he contacts the waitlist. [...] if he doesn't hear back from that person on a waitlist, like within 10 minutes, he then sends the mass text to clients who have not seen us in the last 30 days that fit that route and the time based on how much time we have available.`],
+      ['bt', `If the spot is filled, but then one of the other people says, yes, I'll take it, he then will work with Sadie to help schedule them and say sorry that spot's been taken, but our next available is this date and this time.`],
+      ['bt', `Some of my groomers are getting upset, because some of the bots are offering appointments to other clients that are their clients, even though they don't have the tag in there yet.`],
+      ['wb', '改期、取消、No-show → 改日历，用 Waitlist 补位']
+    ],
+    an: ['Newson 的两段话已经是一份完整的任务说明：空档是什么，要找什么样的人，找到后做什么。他缺的是一个能照着做的人。',
+         '筛选器只能筛条件。条件之外的判断，比如这位客人是不是真的快到周期、换美容师他介不介意，现在都在老板脑子里。',
+         'Brian 的 Phil 已经在跑这件事：看今天起三天的空档，先问 Waitlist，10 分钟没回就群发给 30 天没来、顺路、时长合适的客人，再发给潜在客户。名额被抢后，后来回复的人会拿到下一个可约时间。取消只在 48 小时政策之外才自动处理，处理不了的发到团队的 WhatsApp。',
+         '他遇到的问题在美容师这边。固定找某位美容师的客人只靠标签识别，没打标签的就被推给了别人，美容师不高兴。Brian 希望日历上能直接看出客人的偏好美容师。'],
+    ai: [['读懂取消或改期的消息，按政策处理订金、日历和关联的提醒', 2],
+         ['重排当天计划，确认空出来的时段真正能接什么单', 1],
+         ['给能接这个空档的客户排序：到周期、住得近、认这位美容师、没有已约的单', 1],
+         ['逐个联系，填上就停，过了截止时间就标记放弃', 3]],
+    ref: '七个厂商案例都从名单出发做召回，没有一个从空档出发。这件事没有现成的参照数字。' },
+
+  { id: 'slow', t: '未来几天排不满', rhy: '每周', sub: '提前几天能预见的淡日',
+    jobs: ['6.5', '5.2', '1.3'],
+    q: [
+      ['pd', `Bring bookings to days or resources that are forecast below target, days ahead, through offers to the clients most likely to take them.`],
+      ['pd', `1.4 Fill gaps and 5.2 Fill slow days contact the same clients. They need one shared contact limit per client.`],
+      ['gp', `Capacity is perishable inventory.`],
+      ['rl', `310 new bookings generated from the mass email using the holiday template.`],
+      ['wb', '填满空档：把空的时段卖出去（Fulfill occupancy）。Dynamic pricing、Reminder。']
+    ],
+    an: ['和上一类的区别是时间。空档是明天的事，要逐个联系。淡日是几天后的事，可以成批发，也可以用优惠。',
+         'Pods 表把这两件分给了两个岗位：短时间的归 Receptionist，提前几天的归 Marketer。它们找的是同一批客户，所以表里特别提了要共用联系上限。',
+         '要不要打折是定价问题，归 Assistant manager 定规则。Newson 的场景里不需要折扣，把合适的时段给合适的人就够了。'],
+    ai: [['预测未来几天哪些日子、哪位美容师、哪个片区低于目标', 1],
+         ['挑最可能接受的客户：平时约这几天的、这个片区的、快到周期的', 1],
+         ['起草消息，在批准的折扣上限内发出', 3]],
+    ref: 'Ruff Life 一封节日邮件带来 310 个预约，打开率 53%。这是整批发的结果，不是按日子定向的。' },
+
+  { id: 'rebook', t: '客人到了该回来的时间', rhy: '每周', sub: '包括很久没来的沉睡客户',
+    jobs: ['5.1'],
+    q: [
+      ['kl', `Rebook Reminders (sent at 60, 45, 28, 21, 14, 7, and 0 days out)`],
+      ['kl', `1,100+ bookings generated by just three automated workflows running quietly in the background`],
+      ['zw', `reconnect with guests they hadn't seen for months (and some years!)`],
+      ['zt', `Most software can't handle one targeted marketing campaign, let alone 12!`],
+      ['kh', `instead of paying again and again to bring the same customers back`],
+      ['wb', 'Auto reminders 和 Workflow 都有 Rebook reminder，同一位客人可能被提醒两次，商家也难判断该用哪套。'],
+      ['bt', `These were not processed by my people, and it was really frustrating, because they're busy. I get it, but at the same time, like, all these people wanted appointments.`],
+      ['bt', `Keep it on the same day, and if it can't be the same day, put it on an adjacent day. So if it's Wednesday, she's gonna look at Tuesday and Thursday, roughly around the same time, and move it to that slot.`],
+      ['bt', `This is low hanging fruit too that we never had time to do. So, at night time, she'll go through and extend all of these people's appointments.`],
+      ['cc', 'Matt 待答复的问题之一：宠物去世后是否停发提醒。']
+    ],
+    an: ['这是证据最多的一类。固定天数的提醒已经有效，KLŌS 三条 workflow 就带来 1,100 多个预约。',
+         '下一步是按每位客人自己的周期。HelloPets 按预测的下次购买日触发。Pods 表里 5.1 的本地规则也写了按品种和毛况的通常间隔。',
+         '风险在发错：重复提醒、给已经约了的人发、给宠物已去世的家庭发。排除名单和发送规则一样重要。',
+         'Brian 的情况说明需求端不缺。客人主动在网站上提交了定期预约申请，团队忙得没处理。定期预约快用完的客人也一直没人去续。他把这两件都交给了一个夜里干活的 bot。'],
+    ai: [['按每位客人的历史间隔、品种和毛况算出该回来的时间点', 1],
+         ['排除已有预约、最近联系过、退订和不能联系的人', 1],
+         ['按批准的联系序列发消息，沉默或拒绝的走完序列后标记', 2],
+         ['回复想约的交给 Receptionist 成单，时间冲突就商量改期', 2],
+         ['定期预约只剩最后一次的客人，夜里自动续排，保持同一天或相邻一天', 2]],
+    ref: 'Willo 带回 324 位流失客人，Trifecta 三个月带回 260 位。口径都不区分本来就会回来的人。' },
+
+  { id: 'prearrival', t: '预约前：确认、表单、疫苗', rhy: '每天', sub: '宠物到之前把资料备齐',
+    jobs: ['1.5', '1.6', '2.1'],
+    q: [
+      ['kl', `auto reminders are reliable enough that KLŌS has never had to charge a no-show fee`],
+      ['pd', `Make sure every confirmed booking has the vaccines, forms, agreements and care instructions the business requires, complete before the pet arrives.`],
+      ['bt', `We also have an email that goes out every Wednesday to people who have appointments whose rabies vaccinations [...] are expired. And they can use the intake form that we send them, or they can just respond back via email with a copy of the vaccination records. [...] Paige will look through all of those emails that we get, and then she will merge it into the client's account.`],
+      ['wb', '追确认：给 Unconfirmed 的预约发提醒。补资料：催签 Agreement、Intake form。'],
+      ['cc', '协议签署和留卡：短信签字自动存档，减少政策争议和追款。']
+    ],
+    an: ['这类事的主体是确定的核对：资料齐不齐，疫苗过没过期，确认了没有。Brian 专门为它搭了一个 bot，说明每天都在花人力。',
+         '提醒本身已经是成熟功能，KLŌS 靠它把 No-show 压到接近零。还靠人做的是读表单、录档案、看疫苗日期。',
+         '资料缺到什么程度还照常接待，要人来定。'],
+    ai: [['预约前逐单检查疫苗、表单、协议和护理说明', 1],
+         ['给缺资料的家长发消息，附填写链接，未确认的再跟一次', 2],
+         ['读表单填进档案，疫苗过期的标出来', 2],
+         ['把这只宠物的要点整理成当天员工的简报', 1]],
+    ref: 'KLŌS 从没收过 No-show 费。' },
+
+  { id: 'incare', t: '宠物在店里或车上', rhy: '每单', sub: '交接、服务、记录、加项、事故',
+    jobs: ['2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '1.6', '1.7'],
+    q: [
+      ['pd', `Staff do the care. The agent is the staff member's assistant and the owner's supervisor`],
+      ['pd', `The supervisor jobs have no data unless capture (2.3) is nearly effortless.`],
+      ['zb', `40% upsell rate: AI proactively offers add-ons during the booking flow`],
+      ['gp', '同一只狗可能一次 20 分钟，另一次 50 分钟；不同 groomer、不同服务、狗的状态、主人在门口聊天，都会影响实际时长。'],
+      ['wb', '洗剪吹（线下，双手被占用）。写 Report card：照片、状况、建议。宠物咬人或受伤 → 写 Incident report，上报店长。'],
+      ['cc', '美容师不主动加价：起步价会显示，但没有强制最低价，也没有加价提示。报告卡存草稿：员工拍照，前台补完再发。']
+    ],
+    an: ['服务本身是线下的活，agent 替不了。它能做的是服务前把该知道的告诉员工，服务后把发生了什么记下来。',
+         '卡点是记录。美容师双手被占，Report card 现在留到收工才补。记录不到位，后面的质量检查、交班报告、实际用时都没有数据。',
+         '加价是直接丢掉的收入。两家商家提到美容师当面不好意思开口，系统也不提示。'],
+    ai: [['服务前把 Pet codes、上次备注、这次的服务和加项推给员工并确认看过', 1],
+         ['用语音和照片生成服务记录和 Report card 草稿，顺带记下实际用时', 1],
+         ['按毛况、体型和实际用时提示该不该加价，家长接受后加到预约上', 2],
+         ['出事故时通知店长和家长，建一条有负责人的跟进任务', 2],
+         ['服务完成后通知家长来接，发 Report card', 2]],
+    ref: 'Buff Wax Spot 在预约对话里推荐加项，40% 被接受。那是约的时候卖，不是服务现场卖。' },
+
+  { id: 'checkout', t: '服务结束：收款、对账、要评价', rhy: '每天', sub: '',
+    jobs: ['3.1', '3.4', '3.7', '5.4'],
+    q: [
+      ['kl', `every client checkout at KLŌS's automatically triggers a text message and a follow-up email sequence requesting a review`],
+      ['pd', `After a visit that went well, ask the client for a public review, and route unhappy feedback privately to the owner.`],
+      ['pd', `At the end of each business day, match the day's takings to the day's visits, by payment method, and list what does not match.`],
+      ['bt', `The thing that always would take me the most time was itemizing, splitting those transactions between sales, tips, and in Kansas City, tax.`],
+      ['bt', `Sometimes I have to hound my groomers to make sure that their appointments are closed and sales are done. [...] I should probably have the bot look at this report, and then open up that individual thing, and just charge their card on file.`],
+      ['bt', `We sold about $20,000 in gift cards in like three days. [...] The one thing that we're gonna have to keep an eye on is if somebody tries to reuse it twice.`],
+      ['bt', `[We take a] review from Google, and if it calls the groomer out by name, [...] she then uses this template to create the Thankful Thursday.`],
+      ['wb', '闭店：Cash drawer 对账，追 UNPAID。'],
+      ['cc', '按支付方式拆分的报表：现金、支票、Venmo 分开对账。反应最强的客户：Pete、Matt。']
+    ],
+    an: ['收款之后有三件事接着发生：没收到的要追，当天的钱要对上，满意的客人要趁热请他写评价。',
+         '对账和拆账是确定的数据处理。Brian 用 bot 做，两家客户专门看重按支付方式拆开的报表。',
+         'KLŌS 的评价流程是他们自己接的集成，说明现有功能还不够顺。他们把评价看成被 AI 助手推荐的资本。',
+         'Brian 补了两件新的。一是美容师有时没收款或没关单，他要自己去催，想让 bot 看未付款报表后直接扣存档的卡。二是礼品卡：他用网站表单加 bot 建订单的办法三天卖了约两万美元，但核销还靠美容师拍照和一张表格，防不住重复使用。他希望礼品卡能像服务一样在线付款。'],
+    ai: [['按预约、加项、订金算出应收，发起收款', 2],
+         ['当天没收到的自动发付款链接，按政策跟进', 2],
+         ['闭店时按支付方式对账，列出对不上的', 1],
+         ['体验好的请公开评价，不满意的私下转给老板', 2],
+         ['把点名表扬美容师的评价和当天的宠物照片做成社媒内容', 2],
+         ['礼品卡的售卖、发码和核销，同一张卡只能用一次', 2]],
+    ref: 'KLŌS 攒到 160 条 Google 评价，是本地同行的 3 到 8 倍。' },
+
+  { id: 'staffing', t: '排班、缺勤和算薪', rhy: '每周', sub: '',
+    jobs: ['6.2', '4.1', '4.2', '3.2', '1.3'],
+    q: [
+      ['pd', `Each week, propose a staffing plan matched to the demand already booked, for the owner or manager to approve.`],
+      ['pd', `3.2 Pay the team and 3.3 Close the books are hard to undo.`],
+      ['bt', `If I have three appointments that historically have [taken] 70 minutes, 72 minutes and 75 minutes, [she] takes the average of that, and [...] we would call it 75 minutes. And then shortens the individual times of the appointments.`],
+      ['bt', `If the appointment needs to be adjusted by 20 minutes or more, she sends an email to the manager of that individual groomer, letting them know there is an opportunity to shift this, but I need you to look at it first before I do it.`],
+      ['bt', `I will not pile on dogs on people every day, or make them work longer than they're supposed to.`],
+      ['br', 'AI 把效率最大化了，但利益相关的人会不高兴。Groomer 失去客户会不高兴，客户没把狗交给自己信任的 groomer 也会不高兴。'],
+      ['wb', '员工临时缺勤 → 改 Shift，把预约分给别人。'],
+      ['cc', '没有人力成本占比；员工看不到班表；小费不能按工时分。']
+    ],
+    an: ['排班准不准取决于时长估得准不准。Tilly 的清单里 12 行有 9 行历史上超过了新时长，上门业务一单超时后面全部顺延。',
+         'Tilly 那封 email 的格式值得照做：成批、每条带依据、不回就不改、可以改数字。缺的是状态和到期作废。她按变动大小分级：20 分钟以内直接改，20 分钟以上发给这位美容师的经理。通话当天她一共做了 77 处改动。',
+         '效率算的是老板的账。换了美容师，美容师少了客户，客户也没见到信任的人。优先原来的美容师应该是默认约束。'],
+    ai: [['按每只狗、每位美容师的历史用时估时长，后面排得紧就多留余量', 1],
+         ['每周按已订的需求出排班方案，成批给店长逐条批', 3],
+         ['有人缺勤时找有资质的人顶班，重排计划并通知受影响的家长', 3],
+         ['核对打卡，算时薪、提成、小费，生成发薪草稿', 3]],
+    ref: '没有外部案例覆盖这一类。证据全部来自 Brian 的笔记和客户通话。' },
+
+  { id: 'review', t: '经营复盘：收入下滑，要不要调价或找新客', rhy: '每月', sub: '',
+    jobs: ['6.1', '6.5', '6.6', '5.5'],
+    q: [
+      ['gp', `My historical demand engine is no longer sufficient to sustain my business. What should I do?`],
+      ['kp', `acquisition costs on platforms like Google and Meta increased by 60%`],
+      ['kl', `Of every 100 customer inquiries KLŌS receives, only about two lead with a question about price.`],
+      ['kl', `all money is not good money.`],
+      ['pd', `Each week, give the person who runs the business the few things most worth fixing, each with its evidence, likely cause and a suggested fix, so that they decide.`],
+      ['bt', `Your average [...] for a shih tzu is 103 or 98 dollars an hour. [...] so we're gonna have an increase of like $10 or so for a shih tzu and a yorkie and some of these smaller [grooms]. [...] then we'll keep some of the doodles the same, because we're basically on par with competition.`],
+      ['bt', `Assuming that we lose 1% of our clients, what is the revenue gain associated with this, and how does that compare to the cost expense increase that we've seen in my P&L?`],
+      ['bt', `It's insane the amount of data that you guys have that I've never really had the opportunity to capture. [...] it would take me months to figure that out.`],
+      ['wb', 'Email 看 Bookings，AI 接待看 Revenue，Online booking 看弃单，Storefront 看转化率；Reports 里没有 Marketing 分类，拼不出各渠道带来多少收入。']
+    ],
+    an: ['Newson 经营二十年第一次需要主动找新客，在降价和投广告之间还没想清楚。他先要知道的是问题出在哪：老客流失、新客变少、到店频率下降，还是价格不合适。',
+         '投放在变贵。Petstop 和 HelloPets 都因此回头做手里的客户。KLŌS 走的是另一条路，不拼价格，100 个咨询里只有 2 个先问价。',
+         '现在各渠道的指标各管各的，老板拼不出一张图。',
+         'Brian 以前涨价是统一加 5 美元或 10%。这次他让 ChatGPT 查几个标准品种的市场价，让 bot 用签到签退时间算出每个品种的每小时收入，再对上成本的涨幅。结论是小型犬涨 10 美元左右，doodle 和同行持平就不动，1 月 1 日生效。他说这些数据一直在系统里，靠人翻报表要几个月。'],
+    ai: [['周期结束或指标异常时，列出最值得修的几件事，带证据、原因和建议', 1],
+         ['用同区域的聚合数据指出哪项服务定价偏低，建议调整价格和容量规则', 3],
+         ['找出政策之外的折扣、退款和改价，交给老板处理', 1],
+         ['批了预算才做投放，投放时排除已有客户', 3]],
+    ref: 'Petstop 改做自有渠道后客户终身价值涨 39%。那是电商，没有产能上限。' },
+
+  { id: 'config', t: '改规则和配置', rhy: '不定期', sub: '价格、服务、权限、多店标准',
+    jobs: ['6.3', '6.5', '4.5', '4.4'],
+    q: [
+      ['pd', `When a policy, price or procedure changes, make sure every staff member it affects has seen and acknowledged the change.`],
+      ['pd', `Find where a location's prices, services or policies differ from the business's standard, and get each difference corrected or approved as an exception.`],
+      ['cc', 'Pete 抱怨改任何配置都要给 Goose 发邮件。波士顿机构离开 Gingr 的头号原因是在线客服被取消、深度问题要等三四周。'],
+      ['cc', '体型档不能在前面插入：只能倒着改或全部删掉重建。没有品种分组：新增一个品种要逐条服务去加。'],
+      ['bt', `I said that he is a cat groomer, which meant that he grooms cats in addition to dogs, but they took it as though he is a cat only groomer. [...] Even though in the system he is listed that he can do it all, but my word means more to them than what's in the system.`],
+      ['bt', `If somebody is on a recurring appointment, for some reason it doesn't always change those. [...] you have about 60 different appointments that have the old price.`],
+      ['bt', `Some of my groomers said, hey, we'll work those days, and so [...] we're gonna charge clients a fifty dollar fee for a holiday fee.`],
+      ['wb', '员工说「我点不了」 → 改 Role permissions。']
+    ],
+    an: ['客户换系统的头号原因是改配置要等原供应商。自助配置打动了他们，但两家卡在体型档和品种这样的细节上。',
+         '改完配置还有后半段：哪些服务受影响，各店是否一致，员工知不知道。Pods 表把这部分分给了 Assistant manager 和 HR operator。',
+         'Brian 说给 bot 定规则很难，规则本身是知识，不该让每位老板从零写。他一句「他是 cat groomer」被理解成只做猫，这位美容师就一直排不到狗。bot 把老板的话看得比系统里的资料更重。',
+         '涨价后定期预约里的旧价格不会全部更新，bot 查出约 60 个还是旧价。节假日加收 50 美元这类费用，线上预约加不进去，只能手工或让 bot 补。这两件是改配置之后漏掉的尾巴。'],
+    ai: [['老板说要改什么，列出受影响的服务、价格和门店', 1],
+         ['批准后把改动做完，并列出改了哪些地方', 3],
+         ['通知受影响的员工，追到每个人确认看过', 2],
+         ['找出各店和标准不一致的地方，逐条改正或批准为例外', 1],
+         ['改价后扫一遍已有的预约和定期预约，列出还是旧价的并批量更新', 3]],
+    ref: '没有外部案例覆盖这一类。' }
 ];
+EV.forEach((e, i) => e.no = i + 1);
 
-const JOBS = [
-  { r: 'daily', t: '开店前摸清今天', who: ['owner', 'desk'],
-    now: '店长看 Home 概览和日历负载，补排班缺口。前台看 Expected 名单。',
-    pain: [['要自己翻几个页面，才拼得出今天哪里会出问题。', 'wb'], ['Brian 喜欢聊天界面信息少，又嫌消息被冲散、没有总结和概览。', 'br']],
-    ai: '一份晨间简报，默认只列需要你处理的：未确认的预约、排班缺口、未收款、快过期的空档。想看再展开 agent 昨天做了什么。',
-    own: 'am', co: ['sch', 'rec', 'bk'], lv: 1 },
-  { r: 'daily', t: '追确认、补资料', who: ['desk'],
-    now: '给 Unconfirmed 的预约发提醒，催签 Agreement 和 Intake form。',
-    pain: [['逐个催。表单内容要手工录进客户档案，疫苗过没过期要人去看。Brian 专门搭了 Page 做这件事。', 'br'], ['KLŌS 靠自动提醒把 No-show 压到接近零，从没收过 No-show 费。', 'cs']],
-    ai: '自动催确认；读表单填进档案；疫苗过期的标出来并提醒家长。',
-    own: 'rec', co: [], lv: 2 },
-  { r: 'daily', t: '发社媒、回评论、要评价', who: ['owner'],
-    now: 'Brian 的 Molly 每天从顾客照片里选 3 张发社媒，按模板发节日祝福，回复评论。结账后用 Review booster 问评分。',
-    pain: [['每天都要做。有人在评论里问预约，要先去查有没有空档再回。', 'br'], ['Review booster、Report card 里的评价入口在不同菜单。', 'wb'], ['KLŌS 每次结账自动发短信和邮件要评价，攒到 160 条 Google 评价，是本地同行的 3 到 8 倍。这是他们自己接的集成。', 'cs']],
-    ai: '选图、配文、起草回复。有人问预约时查真实空档再答，并转成一条预约请求。',
-    own: 'gr', co: ['sch', 'rec'], lv: 2 },
-  { r: 'daily', t: '闭店对账', who: ['owner', 'desk', 'van'],
-    now: '核 Cash drawer，追 UNPAID，看当日营收。上门美容师回终点后核对当天收款。',
-    pain: [['每笔交易要拆成收入、小费、税再记进 QuickBooks。Brian 用 Penny 做。', 'br'], ['未付款靠人记得去追。', 'inf'], ['Pete 和 Matt 都看重按现金、支票、Venmo 拆开的报表，说明对账是真在做的事。', 'cc']],
-    ai: '自动拆账入账，对不上的差额标出来，未付款的发付款链接。',
-    own: 'bk', co: ['rec'], lv: 2 },
+/* 37 件 core job */
+const JOB = {
+  '1.1': ['赢下预约', 'Win the booking'], '1.2': ['处理取消和改期', 'Handle cancellations and reschedules'], '1.3': ['排当天的产能', "Plan the day's capacity"],
+  '1.4': ['填空档', 'Fill gaps', 1], '1.5': ['到店前备齐资料', 'Clear the pet before arrival'], '1.6': ['让家长知道进展', 'Keep the parent informed'], '1.7': ['卖加项', 'Sell the add-on', 2],
+  '2.1': ['给员工每只宠物的简报', 'Brief staff on each pet'], '2.2': ['提示下一个任务并检查完成', 'Prompt the next task and check it is done'], '2.3': ['记下发生了什么', 'Capture what happened'],
+  '2.4': ['接宠和交回', 'Check the pet in and out', 2], '2.5': ['发现并上报事故', 'Catch and escalate incidents', 2], '2.6': ['检查服务达标', 'Check the work meets the standard', 2], '2.7': ['交班报告', 'Report the shift', 2],
+  '3.1': ['收款', 'Get paid'], '3.2': ['发薪', 'Pay the team'], '3.3': ['关账', 'Close the books'], '3.4': ['追欠款', "Collect what's owed", 2],
+  '3.5': ['管住预算', 'Keep spend on budget', 2], '3.6': ['预见现金', 'See cash ahead', 2], '3.7': ['日结', 'Close the day', 2],
+  '4.1': ['每个班都有人', 'Keep every shift covered', 2], '4.2': ['工时记录干净', 'Keep time records clean', 2], '4.3': ['绩效和激励', 'Score performance and pay incentives', 2],
+  '4.4': ['新人上岗', 'Get a new hire ready to work', 2], '4.5': ['政策变更通知到人', 'Keep staff informed of policy changes', 2],
+  '5.1': ['叫回老客', 'Bring clients back'], '5.2': ['填淡日', 'Fill slow days', 1], '5.3': ['把 lead 变成首次到店', 'Turn a lead into a first visit', 2], '5.4': ['赢得评价', 'Earn the review', 2], '5.5': ['带来新客', 'Bring in new clients', 2],
+  '6.1': ['找出本周该修的', 'Spot what to fix this week'], '6.2': ['按需求排人', 'Staff to demand'], '6.3': ['各店保持一致', 'Keep locations consistent'],
+  '6.4': ['总部职能', 'Run head-office functions'], '6.5': ['优化产能和定价', 'Optimize capacity and pricing', 2], '6.6': ['守住利润', 'Guard the margin', 2]
+};
+const podOf = j => 'p' + j[0];
+const jobChip = j => `<span class="jobno ${podOf(j)}" title="${JOB[j][1]}">${j} ${JOB[j][0]}</span>`;
 
-  { r: 'order', t: '把来问的人变成预约', who: ['desk'],
-    now: '线上预约请求接受、拒绝或转 Waitlist。接电话、回消息。给新客建档、发 Intake form。召回弃单。',
-    pain: [['没有人手接 booking，很多来电只是问信息。', 'br'], ['上门美容一单多久、收多少取决于狗和地点，线上报不出准数，客户只好走电话和 email。', 'inf'], ['波士顿 5 店机构每条预约请求都要人工复核资格。Matt 要翻 24 位美容师的日历才找得到空档。', 'cc'], ['Ruff Life 的弃单原因前两条是想尽快约、没有合适的时段。老板晚上 10 点还在回消息。', 'cs'], ['Buff Wax Spot 发现多数来电的人不留言，店休的两天完全没人接。', 'cs']],
-    ai: '即时接电话和消息，回答信息类问题。按体重、品种、标签自动判断这只宠物能约什么，按历史和地点给出时长和报价。弃单自动跟进。',
-    own: 'rec', co: ['sch'], lv: 2 },
-  { r: 'order', t: '到店服务的一圈', who: ['desk', 'groomer'],
-    now: '前台 Check in、核对 Pet codes，交给美容师。美容师看备注、洗剪吹、写 Report card、标 Ready。前台收款，约下一次。',
-    pain: [['一圈里有四次交接，靠口头和状态标记。美容师双手被占，Report card 留到收工才补。现场加项要另外告诉前台。', 'wb'], ['美容师不主动加价，两家都提到：起步价会显示，但没有最低价限制，也没有加价提示。', 'cc'], ['Pete 看重报告卡能存草稿，员工拍照、前台补完再发。', 'cc'], ['Buff Wax Spot 的 AI 接待在预约对话里顺带推荐加项，40% 被接受。', 'cs']],
-    ai: '用照片和语音生成 Report card 草稿。加项自动同步到账单。结账前按毛况、体型和实际用时提示该不该加价。结账时提示这位客人该约哪天、适合什么套餐。',
-    own: 'rec', co: ['sch', 'gr'], lv: 1 },
-  { r: 'order', t: '上门服务的一站', who: ['van'],
-    now: '出发时给家长发消息，到门口 Check in，车里美容，写 Report card，当面收款。',
-    pain: [['没有前台帮忙，这些都是美容师在两站之间自己做。', 'wb'], ['同一只狗有时 20 分钟、有时 50 分钟，后面每一站都跟着变。', 'nw']],
-    ai: '自动发在路上的消息和预计到达时间。一站超时，后面几站的时间自动更新并通知家长。',
-    own: 'sch', co: ['rec'], lv: 2 },
+/* 工作流 */
+const LANE = { client: { n: '客户', c: 'client' }, human: { n: '人', c: 'human' } };
+Object.keys(POD).forEach(k => LANE[k] = { n: POD[k].n, c: k });
+const WF = {
+  inbound: { sc: '周日店休，一位新客来电，想给金毛约洗剪', lanes: ['client', 'p1', 'p5', 'p6'], steps: [
+      ['client', '来电，说了狗的品种、大小和方便的日子'],
+      ['p1', '接起来。查这只狗在不在接待范围，按品种和毛况报价', '1.1'],
+      ['p1', '在当天计划里找合适的美容师和时段，给出两个选择', '1.3'],
+      ['p1', '客户选定后，推荐适合这只狗的加项', '1.7'],
+      ['client', '确认时间，接受一个加项'],
+      ['p1', '建预约，发协议和表单，开始核对疫苗', '1.5'],
+      ['p5', '如果客户中途没约成，记为 lead，按节奏跟进到首次到店或放弃', '5.3'],
+      ['p6', '周报里汇总：接住多少来电，没约成的原因各占多少', '6.1']],
+    notes: [['交接点', '约成了，这件事在 Receptionist 手里结束。没约成才交给 Marketer。同一位客户不会同时被两个 agent 跟。'],
+            ['弃单为什么归这里', 'Ruff Life 的弃单原因前两条是时段问题。跟进时要带上一个更近的时段，所以 Marketer 要先问 Receptionist 有什么可约。'],
+            ['人在哪', '这条流程里没有审批。新商家可以先开成请求制，每单由前台确认，跑顺了再放开。']] },
+  cancel: { sc: '周二下午，明天 10 点的客人发消息取消', lanes: ['client', 'p1', 'p5', 'human', 'p3', 'p6'], steps: [
+      ['client', '发消息说明天来不了'],
+      ['p1', '读懂是取消。按政策处理订金、日历和关联的提醒，留一段撤销时间', '1.2'],
+      ['p1', '重排明天的计划，确认空出来的是谁的、多长、前后两站在哪', '1.3'],
+      ['p5', '给出每位客户的联系记录，最近联系过和不能联系的排除掉', '5.1'],
+      ['p1', '给能接的客户排序：Waitlist、弃单的人、到周期的、住得近的', '1.4'],
+      ['human', '第一次看候选和理由，批准联系规则。之后同类空档自动跑'],
+      ['p1', '逐个联系，有人接受就建预约并停止。过了截止时间没填上就标记', '1.4'],
+      ['p3', '按政策收新预约的订金', '3.1'],
+      ['p6', '记入本周：取消几个，补回几个，收回多少', '6.1']],
+    notes: [['和上一版不同', '上一版由 Growth 选人。Pods 表把填空档整件交给 Receptionist，Marketer 只提供联系记录和上限。'],
+            ['共用联系上限', '表里明确写了 1.4 和 5.2 联系的是同一批客户。所以选人之前先查一次，避免一周内被找三次。'],
+            ['截止时间', '1.4 的定义里有 before the cut-off。过了这个点继续找人只会打扰客户，应该停。']] },
+  slow: { sc: '周五，系统预测下周三、周四低于目标', lanes: ['p6', 'p5', 'human', 'client', 'p1'], steps: [
+      ['p6', '预测下周三、周四的产能利用低于目标，按规则判断值不值得做优惠', '6.5'],
+      ['p5', '挑最可能接受的客户：平时约这两天的、这个片区的、快到周期的', '5.2'],
+      ['p5', '起草消息，说明具体的日子和时段', '5.2'],
+      ['human', '批准发送范围和折扣上限'],
+      ['p5', '发出，同一位客户受联系上限约束', '5.2'],
+      ['client', '回复想约周四上午'],
+      ['p1', '回复算新进来的需求，由 Receptionist 成单并排进计划', '1.1'],
+      ['p6', '看这两天的单位产能收入，检查折扣有没有超出政策', '6.6']],
+    notes: [['规则和执行分开', '表里写明：单位产能收入由 6.5 定规则，1.3 和 1.4 执行，5.2 用优惠配合。'],
+            ['不一定要打折', 'Newson 填空档时不打折。先发不带优惠的，没人接再用批准的折扣。'],
+            ['和填空档的边界', '提前几天、可以成批发的归这里。明天就作废、要逐个联系的归 1.4。']] },
+  rebook: { sc: '一位每六周来一次的客人，已经七周没约', lanes: ['p5', 'client', 'p1', 'p6'], steps: [
+      ['p5', '发现这位客人到了回访点，而且没有下一次预约', '5.1'],
+      ['p5', '检查排除项：已有预约、最近联系过、退订、宠物已去世', '5.1'],
+      ['p5', '按联系序列发第一条，带上她常约的美容师和时段', '5.1'],
+      ['client', '回复想约下周'],
+      ['p1', '成单。时间有冲突就商量改期', '1.1'],
+      ['p1', '核对疫苗和表单是否还有效', '1.5'],
+      ['p5', '另一些人沉默或拒绝，走完序列后标记，不再继续发', '5.1'],
+      ['p6', '周报：到回访点的客人里多少约了，哪个节点回得最多', '6.1']],
+    notes: [['完成的定义', '表里 5.1 的完成有两种：约上了，或者走完允许的联系序列后标记。没有无限跟进这回事。'],
+            ['回访点怎么定', '本地规则里写的是按品种和毛况的通常间隔。再叠上这位客人自己的历史间隔会更准。'],
+            ['合并两套提醒', '白板指出 Auto reminders 和 Workflow 都有 Rebook reminder。由一个 agent 负责就只有一套。']] },
+  prearrival: { sc: '预约前两天，一只狗的狂犬疫苗记录过期', lanes: ['p1', 'client', 'human', 'p2'], steps: [
+      ['p1', '逐单检查后天的预约：疫苗、表单、协议、护理说明', '1.5'],
+      ['p1', '给缺资料的家长发消息，附上传和签字的链接', '1.6'],
+      ['client', '上传新的疫苗记录，签了协议'],
+      ['p1', '读内容填进档案，核对有效期', '1.5'],
+      ['p1', '发预约确认。还没确认的隔天再跟一次', '1.6'],
+      ['human', '到店前仍缺关键资料的，由前台决定是否照常接待'],
+      ['p2', '把这只狗的要点整理成简报，等当天的员工查看', '2.1']],
+    notes: [['主体是核对', '这条流程里模型只负责读表单和写消息。齐不齐、过没过期用规则判断。'],
+            ['交给下一个 agent', '资料备齐后，Receptionist 的 1.5 结束，Care coordinator 的 2.1 开始。'],
+            ['指标', '表里的指标是到店时资料完整的宠物占比。']] },
+  incare: { sc: '一只第一次来的贵宾到店做全套美容', lanes: ['p2', 'human', 'p1', 'client', 'p3'], steps: [
+      ['p2', '接宠：记下状况、带来的物品和家长的嘱咐', '2.4'],
+      ['p2', '给美容师简报：行为提醒、这次的服务和加项，确认看过', '2.1'],
+      ['human', '美容师做服务，边做边用语音说，拍几张照片'],
+      ['p2', '把语音和照片整理成记录和 Report card 草稿，记下实际用时', '2.3'],
+      ['p1', '毛结比预期严重，向家长提出加价并说明原因', '1.7'],
+      ['client', '同意加价'],
+      ['p2', '交回前按店里的标准检查，不达标的退回', '2.6'],
+      ['p1', '通知家长可以来接，发 Report card', '1.6'],
+      ['p2', '交回宠物，完成交接', '2.4'],
+      ['p3', '按预约和加项发起收款', '3.1']],
+    notes: [['Care coordinator 的两面', '表里说它一半服务员工（2.1、2.3、2.4），一半替老板监督（2.2、2.5、2.6、2.7）。'],
+            ['先把记录做轻', '表里的 open point：记录不够省力，监督类的 job 就没有数据。语音和照片是前提。'],
+            ['出事故时', '这条线上任何一步出问题，2.5 通知店长和家长，建一条有负责人的跟进。怎么处理由人定。']] },
+  checkout: { sc: '周六闭店，当天 31 单，有 2 单没收到钱', lanes: ['p3', 'client', 'p5', 'human'], steps: [
+      ['p3', '每单服务完成时发起收款，含订金抵扣和小费', '3.1'],
+      ['client', '大多数当场付了'],
+      ['p5', '体验好的请公开评价。评分低的不发公开链接，私下转给老板', '5.4'],
+      ['p5', '还没约下一次的，顺带提出下次的时间', '5.1'],
+      ['p3', '闭店时按现金、刷卡、Venmo 分别对账，列出对不上的', '3.7'],
+      ['human', '看差额清单，处理现金抽屉的出入'],
+      ['p3', '2 单没收到的发付款链接，按政策继续跟', '3.4'],
+      ['p3', '期末把 payout 和销售、小费、退款、订金对上，供关账', '3.3']],
+    notes: [['三件事同时发生', '收款、要评价、约下次都在结账这一刻。由不同 agent 负责，但对客户应该是一条消息。'],
+            ['新增的 job', '3.4 追欠款和 3.7 日结在表里标为 New。5.4 也是 New。'],
+            ['难撤回的', '表里点了 3.3 关账难以撤回。agent 列出例外，关账由人点。']] },
+  staffing: { sc: '周四排下周的班，周一早上一位美容师请病假', lanes: ['p6', 'human', 'p4', 'p1', 'p3'], steps: [
+      ['p6', '按下周已订的预约和每只狗的历史用时，出排班方案', '6.2'],
+      ['human', '店长逐条批。不回的不改，到期作废'],
+      ['p4', '把班表发给员工并收到确认', '4.1'],
+      ['p4', '周一有人请病假。找有资质又有空的人，问他能不能顶', '4.1'],
+      ['human', '店长批准顶班方案'],
+      ['p1', '按新的人手重排当天计划，尽量保留原来的美容师', '1.3'],
+      ['p1', '通知受影响的家长，需要改期的走改期流程', '1.6'],
+      ['p4', '周末核对打卡和休息，标出异常', '4.2'],
+      ['p3', '算时薪、提成、小费，生成发薪草稿送批', '3.2'],
+      ['human', '批准发薪']],
+    notes: [['三个 agent 管人', 'Assistant manager 定要多少人，HR operator 保证每个班有人，Receptionist 把宠物排到人身上。'],
+            ['照 Tilly 的格式批', '成批、每条带依据、默认不动、可以改数字。再补上状态和到期作废。'],
+            ['默认约束', '重排时优先原来的美容师。这条来自 Brian 笔记里美容师和客户都不高兴的观察。']] },
+  review: { sc: '月初，店主觉得这个月到店少了', lanes: ['human', 'p6', 'p3', 'p5', 'p1'], steps: [
+      ['human', '问：客人少了，要不要降价或者投广告'],
+      ['p3', '把收入按新客、老客、到店频率、客单价拆开', '3.3'],
+      ['p6', '给出最值得修的几件事，每件带证据、可能的原因和建议', '6.1'],
+      ['p6', '列出上个月政策之外的折扣和退款', '6.6'],
+      ['p6', '建议要不要调价格和容量规则', '6.5'],
+      ['human', '逐条接受、修改或驳回。定下预算和折扣上限'],
+      ['p5', '先叫回老客、填淡日', '5.1'],
+      ['p5', '批了预算才投放获客，投放时排除已有客户', '5.5'],
+      ['p1', '接住带来的咨询并成单', '1.1'],
+      ['p6', '下个周期看结果，老板接受的建议占多少也是它的指标', '6.1']],
+    notes: [['老板做决定', '表里对这个岗位的定义：The owner decides and stays accountable. 它只建议。'],
+            ['先诊断再花钱', '广告代理从怎么投出发。这里先回答要不要投。'],
+            ['指标', '6.1 的指标是建议被接受的比例，5.5 的指标是每位新客的成本。']] },
+  config: { sc: '老板决定给大型犬加一个体型档并涨价', lanes: ['human', 'p6', 'p4', 'p1'], steps: [
+      ['human', '说出要改什么：新增 80 磅以上一档，价格上调'],
+      ['p6', '列出受影响的服务、现有预约和各店的差异', '6.3'],
+      ['human', '看清单，批准改动和生效日期'],
+      ['p6', '把批准的价格和规则上线', '6.5'],
+      ['p4', '通知受影响的员工，追到每个人确认看过', '4.5'],
+      ['p1', '之后的报价和服务筛选按新规则走', '1.1'],
+      ['p6', '盯着有没有人绕过新价格手动改价', '6.6']],
+    notes: [['这是上线期最重的活', '客户通话里两家卡在体型档和品种分组。agent 接手的是改完整套并说清影响了什么。'],
+            ['多店', '单店没有 6.3。多店时各店可以有批准过的例外，其余要和标准一致。'],
+            ['新人', '新员工入职走 4.4：资料、系统权限、培训。离职时收回权限。']] }
+};
 
-  { r: 'intr', t: '取消或 No-show 后把空档填上', who: ['desk', 'owner'],
-    now: '改日历，用 Waitlist 补位。或者自己筛客户，逐个发短信、打电话。',
-    pain: [['Newson 的原话：It takes a long time to fill one particular spot. 筛选器只能筛条件，判断和联系全靠人。', 'nw'], ['Brian 的 Sadie 读到取消就取消，Phill 接着补位，中间没有人看。', 'br'], ['服务区域加智能排班是 Matt 全场最兴奋的部分。上门商家对线上预约又很谨慎，先用请求制。', 'cc']],
-    ai: '从空档出发反向找人：谁到周期了、住得近、认这位美容师、没有已约的单。排好序逐个联系，填上就停。',
-    own: 'gr', co: ['sch', 'rec'], lv: 3 },
-  { r: 'intr', t: '人或车出状况，重排后面的预约', who: ['owner', 'van'],
-    now: '员工缺勤就改 Shift，把预约分给别人。堵车或上一单超时，后面每站顺延、逐个通知。车辆故障整条线改期。',
-    pain: [['一处变动牵出一串改约和通知。', 'wb'], ['换了美容师，美容师少了客户，客户也没见到信任的人。', 'br']],
-    ai: '给出重排方案，默认优先原来的美容师。批准后一次通知所有受影响的人。',
-    own: 'sch', co: ['am', 'rec'], lv: 3 },
-  { r: 'intr', t: '处理客诉、差评和事故', who: ['owner', 'groomer'],
-    now: '美容师写 Incident report 上报。店长查 Update history 和消息记录，联系家长。',
-    pain: [['事情经过散在预约记录、消息和报告里，要自己拼时间线。', 'wb']],
-    ai: '把经过整理成一条时间线，起草回复。怎么处理、怎么赔由人决定。',
-    own: 'am', co: ['rec'], lv: 1 },
-
-  { r: 'weekly', t: '排下周的班和路线', who: ['owner', 'van'],
-    now: '排班并发给员工，处理请假。上门业务按片区排日子。',
-    pain: [['预约时长是按经验设的。Tilly 缩短时长的清单里，12 行有 9 行历史上出现过更长的一次。', 'br'], ['上门一单超时，后面全部顺延。', 'wb']],
-    ai: '按每只狗、每位美容师的历史用时估时长，后面排得紧就多留余量。调整建议成批给店长，逐条回 Yes、No 或改数字。',
-    own: 'sch', co: ['am'], lv: 3 },
-  { r: 'weekly', t: '让到周期的客人回来', who: ['desk'],
-    now: '过一遍 Rebook reminder 名单，续上快到期的重复预约，处理定期预约申请。',
-    pain: [['Auto reminders 和 Workflow 都有 Rebook reminder，同一位客人可能被提醒两次。', 'wb'], ['名单按固定天数筛，不看这位客人自己的周期。', 'inf'], ['Matt 专门问了宠物去世后会不会停发提醒。发错一条的代价很高。', 'cc'], ['KLŌS 的 Rebook 提醒按 60、45、28、21、14、7、0 天固定发。HelloPets 改成按预测的下次购买日触发。', 'cs']],
-    ai: '按每位客人自己的间隔判断是否到期。已有预约、最近联系过、宠物已去世的不打扰。时间有冲突就和客户商量改期。',
-    own: 'gr', co: ['rec', 'sch'], lv: 2 },
-  { r: 'weekly', t: '核工时、算薪', who: ['owner'],
-    now: '核对 Clock in/out，算时薪、提成、小费。员工看自己的 Payroll report。',
-    pain: [['三种收入要和打卡、订单对上。', 'wb'], ['Pete 的三家店看不到人力成本占比，员工看不到班表，小费不能按工时分。', 'cc']],
-    ai: '标出异常打卡和对不上的提成，按工时分好小费，生成算薪草稿，算出每天的人力成本占比。发薪由人确认。',
-    own: 'bk', co: ['am'], lv: 3 },
-
-  { r: 'monthly', t: '看数、调价', who: ['owner'],
-    now: '看 Reports 里的营收、留存、员工业绩。调服务、时长和价格。',
-    pain: [['各渠道的指标各管各的，拼不出每个渠道带来多少收入。', 'wb'], ['Brian 用 ChatGPT 查市场价，再让 Penny 对比自己的报表找偏低的定价。', 'br']],
-    ai: '把收入变化拆成老客流失、新客变少、频率下降、价格四个原因。用同区域的聚合数据指出哪项服务定价偏低。只给建议，改价由人做。',
-    own: 'am', co: ['bk'], lv: 1 },
-  { r: 'monthly', t: '找新客、做活动', who: ['owner'],
-    now: '用 Discount、Email campaign、Storefront、Google Ads，各在各的菜单里。',
-    pain: [['菜单里叫 Marketing 的只有两项，其余散在十个左右的菜单里。', 'wb'], ['Newson 经营二十年第一次需要主动找新客，还没想清楚该降价还是投广告。', 'nw'], ['Petstop 遇到 2023 年投放获客成本涨 60%，转去做自己手里的邮件渠道。Willo 和 Trifecta 靠召回流失客人分别带回 324 位和 260 位。', 'cs']],
-    ai: '先诊断要不要花钱，再执行：激活沉睡客户、礼品卡促销，或按区域投放。结果追到预约和收入。预算和折扣上限由人定。',
-    own: 'gr', co: ['am', 'rec'], lv: 3 }
-];
-JOBS.forEach((j, i) => j.no = i + 1);
+/* 六个 agent 档案 */
+const AG = {
+  p1: { def: '把任何渠道来的客户请求变成确认的预约。排每天的计划，填空档，处理改期和取消，让家长知道进展。',
+        orig: `Takes every client request, from any channel, and turns it into a confirmed booking. Plans each day's schedule, fills gaps, handles changes and cancellations, and keeps the pet parent informed.`,
+        pain: ['没人接的电话和回得慢的消息。来电的人多数不留言，店休日完全没人接', '填一个空档要走七步，全靠老板自己筛人、逐个联系', '每条预约请求人工复核资格，找空档要翻几十份日历', '逐个催确认、催表单，手工录档案、看疫苗日期', '美容师不主动加价', '固定找某位美容师的客人只靠标签识别，漏标的会被推给别的美容师'],
+        data: ['日历、预约和 Waitlist', '员工的班表、技能和能接的品种体型', '服务目录和价格（按品种、毛况、体型）', '客户和宠物档案、疫苗、协议、表单', '地址、服务范围和车程', '电话、短信、邮件、线上预约的通道和历史', '弃单名单', '每只狗、每位美容师的历史实际用时'],
+        kb: ['本地政策：最短提前量、取消和订金、接什么不接什么、填空档的截止时间', '报价规则和加价条件', '常见问题：营业时间、流程、要带什么', '加项和宠物的适配规则', '资料要求：哪些疫苗、哪些表单', '品牌语气和称呼', '什么情况转给人'],
+        wf: ['inbound', 'cancel', 'prearrival', 'incare', 'slow', 'rebook', 'staffing'],
+        human: '新商家先开成请求制。填空档的联系规则第一次要批。',
+        metric: ['成单率：合格的进线请求里最终确认预约的比例', '被取消的时段里重新填上的比例', '到店时资料完整的宠物占比', '加项附加率'] },
+  p2: { def: '从宠物到店到离开，协调整个照护过程。活是员工干的。它是员工的助手，也是老板的监督：给简报，提示并检查任务，记录发生了什么，上报事故。',
+        orig: `Coordinates care from the moment the pet arrives until it leaves. Staff do the care. The agent is the staff member's assistant and the owner's supervisor.`,
+        pain: ['到店一圈有四次交接，靠口头和状态标记', '美容师双手被占，Report card 留到收工才补', '同一只狗的实际用时一次 20 分钟、一次 50 分钟，没人记', '事故经过散在预约、消息和报告里', '寄养的喂食等任务做没做，记录进不了宠物档案'],
+        data: ['当天的计划和每只宠物的预约内容', '宠物档案、Pet codes、历史备注和上次的 Report card', '现场的语音、照片', '任务清单：喂食、用药、清洁', '接宠和交回的记录', '事故记录'],
+        kb: ['每项服务的标准和检查清单', '各品种、毛况的护理要点和常见风险', '事故分级和上报规则', '寄养、日托的喂食和用药规程', 'Report card 的模板和语气', '交班报告的格式'],
+        wf: ['incare', 'prearrival'],
+        human: '员工做服务。事故怎么处理、怎么赔由店长定。',
+        metric: ['开始服务前看过简报的比例', '在时间窗内确认完成的照护任务占比', '记录完整的到店占比', '从事故发生到通知店长的时间', '一次通过检查的服务占比'],
+        note: '表里的提醒：记录这一步如果不够省力，四件监督类的 job 都没有数据可用。' },
+  p3: { def: '钱进了生意之后的事都归它：收款、追欠款、发薪、日结和关账、管预算、预见现金。',
+        orig: `Looks after the money once it comes into the business: getting paid, collecting what is owed, paying the team, closing the day and the books, keeping spend on budget and seeing cash ahead.`,
+        pain: ['每笔交易手工拆成收入、小费、税再记账', '未付款靠人记得去追', '现金、支票、Venmo 要分开对', '时薪、提成、小费三种收入要和打卡对上，小费不能按工时分', '看不到人力成本占比', '美容师没收款或没关单，老板要自己去催', '礼品卡的核销靠拍照和表格，防不住重复使用'],
+        data: ['订单、加项、订金、小费、退款', '各支付方式的流水和 payout', '打卡工时和提成规则', '会计软件里的科目', '老板定的预算', '已知的固定支出'],
+        kb: ['科目映射：哪类收入记到哪', '提成和小费的分配规则', '催收节奏和核销期限', '对账的容差：差多少算对不上', '各州的税和手续费规则', '发薪日历'],
+        wf: ['checkout', 'staffing', 'review', 'cancel', 'incare'],
+        human: '发薪和关账由人批准。差额由人处理。',
+        metric: ['当天收到款的到店占比', '不用改的发薪批次占比', '不用手工修的 payout 对账占比', '服务后应收款按期收回或核销的比例'],
+        note: '表里的提醒：3.2 发薪和 3.3 关账难以撤回。' },
+  p4: { def: '管团队的日常：每个班有人，工时记录干净，绩效和激励，新人上岗，政策变更通知到每个人。',
+        orig: `Runs the day-to-day of the team: shift cover, time records, performance and incentives, getting new hires ready, and making sure policy changes reach staff.`,
+        pain: ['员工临时缺勤，店长要自己改班、找人、重新分配预约', '核对打卡记录', '员工看不到班表', '员工说点不了某个功能，要改权限', '招人入职要加账号、配角色、配车'],
+        data: ['班表、请假和换班申请', '打卡和休息记录', '每位员工的技能、资质和能做的服务', '角色和权限', '绩效用到的业务数据', '培训和确认记录'],
+        kb: ['谁能顶谁的班：资质和技能对照', '工时和休息的劳动法规', '绩效指标和激励方案', '入职清单和培训内容', '店里的政策和流程文档'],
+        wf: ['staffing', 'config'],
+        human: '顶班方案由店长批。绩效结果由人确认。',
+        metric: ['不用店长出面就有人的班次占比', '不用改就批准的工时表占比', '按时拿到评分表的员工占比', '从入职到第一个能独立上的班的天数', '在规定时间内确认的员工占比'],
+        note: '这个岗位的五件 job 在表里全部标为 New。证据也最薄，主要来自白板和一家客户的通话。' },
+  p5: { def: '把客户群做大：叫回老客，填淡日，把 lead 变成首次到店，赢得评价，带来新客。',
+        orig: `Grows the client base: brings existing clients back, fills slow days, turns leads into first visits, earns reviews and brings in new clients.`,
+        pain: ['Rebook 名单逐个过，两套自动提醒重叠', '很久没来的客人没人去叫', '营销功能散在十个左右的菜单里，各渠道指标拼不到一起', '搭和维护十几条 workflow 本身是一份工作，有的商家外包出去', '怕打扰客人，也怕发给不该发的人', '投放越来越贵'],
+        data: ['每位客户的到店历史和间隔', '宠物的品种、毛况、生日', '消息和回复历史、退订和授权', '弃单和 lead', '评价和评分', '各渠道的花费和带来的预约', '未来几天的产能预测'],
+        kb: ['各品种、毛况的通常回访间隔', '联系序列：发几条、隔多久、什么时候停', '每位客户的联系上限', '排除规则：已约、刚联系过、退订、宠物去世、投诉中', '优惠规则和折扣上限', '品牌语气和模板', '评价平台的规则', '投放的区域和预算'],
+        wf: ['rebook', 'slow', 'inbound', 'checkout', 'review', 'cancel'],
+        human: '折扣上限和投放预算由老板定。',
+        metric: ['到回访点的客户里约了下一次的比例', '目标日子新增的预约数', 'lead 到首次预约的转化率', '每 100 次到店的评价数', '每位新客的成本'] },
+  p6: { def: '老板的副手。处理管理上的事，建议该修什么、怎么排人、怎么定产能、价格和利润。老板做决定并负责。',
+        orig: `The owner's deputy. Handles management tasks and recommends what to fix, how to staff, and how to set capacity, pricing and margin. The owner decides and stays accountable.`,
+        pain: ['消息被冲散，没有总结和概览；信息太多又会过载', '预约时长按经验设，排班建立在不准的数字上', '不知道自己的定价是否低于市场', '收入下滑时分不清是老客流失还是新客变少', '多店的价格和政策不一致', '改配置难，改完员工不知道', '涨价只能统一加一个数，按品种算每小时收入要翻几个月报表', '老板对 agent 说过的话团队看不到，agent 之间也需要有人管'],
+        data: ['其他五个 agent 的结果汇总', '收入、产能利用、取消率、员工业绩', '各店的配置和价格', '折扣、退款、手动改价的日志', '已订的需求和历史实际用时', '同区域的聚合基准（要先定数据边界）'],
+        kb: ['指标的定义和正常范围', '诊断思路：收入变化拆成哪几个原因', '人员配比的目标', '定价和产能规则', '品牌或总部的标准', '审批矩阵：哪类事谁来批'],
+        wf: ['review', 'staffing', 'slow', 'config', 'inbound', 'cancel', 'rebook'],
+        human: '所有建议都由老板接受、修改或驳回。',
+        metric: ['老板接受的建议占比', '人员配比在目标内的班次占比', '和标准一致的门店占比', '单位产能收入', '折扣和退款占收入的比例'],
+        note: '表里六件 job 全部标为 Management，其余岗位基本是 Operational。' }
+};
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-const chip = (a, own) => `<span class="chip ${AG[a].c}${own ? ' own' : ''}"><i></i>${AG[a].n}</span>`;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const podChip = k => `<span class="chip ${k}"><i></i>${POD[k].n}</span>`;
+const short = e => e.t.split('：')[0];
+const no2 = e => String(e.no).padStart(2, '0');
 
-/* 一周节奏条 */
+/* 页签一 */
 (function () {
-  const g = document.getElementById('weekGrid');
-  let h = '<div></div>' + ['周一', '周二', '周三', '周四', '周五', '周六', '周日'].map(d => `<div class="dh">${d}</div>`).join('') + '<div></div>';
-  RHY.forEach(r => {
-    const n = JOBS.filter(j => j.r === r.id).length;
-    h += `<div class="rl"><b>${r.n}</b><span>${r.d}</span></div>`;
-    if (r.kind === 'bar') h += '<div class="bar">这一周里做一次</div>';
-    else if (r.kind === 'month') h += '<div class="bar month">一个月一次</div>';
-    else h += `<div class="cell ${r.kind}"></div>`.repeat(7);
-    h += `<div class="cnt">${n} <small>件</small></div>`;
+  const nav = document.getElementById('evnav'), box = document.getElementById('events');
+  EV.forEach(e => {
+    nav.appendChild(el('a', '', `<b>${no2(e)}</b><span>${short(e)}</span>`)).href = '#ev-' + e.id;
+    const quotes = e.q.map(([s, text]) => {
+      const S = SRC[s], zh = !!S.zh || /[一-龥]/.test(text);
+      const name = S.u ? `<a href="${S.u}">${S.n}</a>` : S.n;
+      return `<div class="quote ${zh ? 'zh' : 'en'}"><q lang="${zh ? 'zh' : 'en'}">${esc(text)}</q>
+        <div class="src"><b>${name}</b><span>${S.d}</span>${S.via ? `<span class="tag">${S.via}</span>` : ''}${S.zh ? '<span class="tag">中文笔记</span>' : ''}${s === 'gp' && zh ? '<span class="tag">中文转述</span>' : ''}</div></div>`;
+    }).join('');
+    const pods = [...new Set(e.jobs.map(podOf))];
+    const a = el('article', 'event', `
+      <div class="ev-head"><span class="no">${no2(e)}</span><h3>${e.t}</h3><span class="rhy">${e.rhy}</span></div>
+      ${e.sub ? `<p class="ev-sub">${e.sub}</p>` : ''}
+      <h4>各来源的原文</h4>
+      <div class="quotes" style="margin-top:-6px">${quotes}</div>
+      <div class="ev-cols">
+        <div><h4>分析</h4>${e.an.map(p => `<p>${p}</p>`).join('')}</div>
+        <div><h4>AI 能做的</h4><ul>${e.ai.map(([t, l]) => `<li>${t}<span class="lv lv${l}">${LV[l]}</span></li>`).join('')}</ul>
+          <p class="small muted" style="margin-top:6px">参照：${e.ref}</p></div>
+      </div>
+      <div class="ev-foot">${pods.map(podChip).join('')}${e.jobs.map(jobChip).join('')}<button type="button" class="linkbtn" data-wf="${e.id}">看这类事件的工作流</button></div>`);
+    a.id = 'ev-' + e.id;
+    box.appendChild(a);
   });
-  g.innerHTML = h;
 })();
 
-/* 筛选和 job 列表 */
-const state = { role: 'all', agent: 'all' };
-function mkFilter(box, key, opts) {
-  opts.forEach(([v, label]) => {
-    const b = el('button', 'fbtn', label);
-    b.type = 'button'; b.id = `f-${key}-${v}`;
-    b.setAttribute('aria-pressed', String(state[key] === v));
-    b.onclick = () => { state[key] = v; box.querySelectorAll('.fbtn').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderJobs(); };
-    box.appendChild(b);
-  });
-}
-mkFilter(document.getElementById('roleFilter'), 'role', [['all', '全部'], ...Object.entries(ROLES)]);
-mkFilter(document.getElementById('agentFilter'), 'agent', [['all', '全部'], ...Object.entries(AG).map(([k, v]) => [k, v.n])]);
-
-function renderJobs() {
-  const box = document.getElementById('jobList');
-  box.innerHTML = '';
-  let shown = 0;
-  RHY.forEach(r => {
-    const list = JOBS.filter(j => j.r === r.id
-      && (state.role === 'all' || j.who.includes(state.role))
-      && (state.agent === 'all' || j.own === state.agent || j.co.includes(state.agent)));
-    if (!list.length) return;
-    shown += list.length;
-    const sec = el('div', 'rhythm', `<h3>${r.n}<span>${r.d}</span></h3>`);
-    const jobs = el('div', 'jobs');
-    list.forEach(j => {
-      const pain = j.pain.map(([t, s]) => `<li>${t}<span class="tag ${s === 'inf' ? 'infer' : 'src'}">${SRC[s]}</span></li>`).join('');
-      jobs.appendChild(el('article', 'job', `
-        <div class="job-head"><span class="no">${String(j.no).padStart(2, '0')}</span><h4>${j.t}</h4><span class="who">${j.who.map(w => ROLES[w]).join('、')}</span></div>
-        <div class="job-body">
-          <div><div class="k">今天怎么做</div>${j.now}</div>
-          <div><div class="k">痛点</div><ul>${pain}</ul></div>
-          <div><div class="k">AI 能接手的</div>${j.ai}</div>
-        </div>
-        <div class="job-foot">${chip(j.own, true)}${j.co.length ? '<span class="sep">配合</span>' + j.co.map(a => chip(a)).join('') : ''}<span class="lv lv${j.lv}">${LV[j.lv]}</span></div>`));
-    });
-    sec.appendChild(jobs);
-    box.appendChild(sec);
-  });
-  if (!shown) box.appendChild(el('p', 'empty', '这个组合下没有 job。换一个筛选条件。'));
-}
-renderJobs();
-
-/* 三级 */
-(function () {
-  const info = {
-    1: ['读数据、整理、起草', '不改任何记录，不对外发消息。错了也只是一份没用的草稿。'],
-    2: ['能撤回的动作', '做完在看板上留一条记录，人可以改回去。对客户的动作留一段撤销时间。'],
-    3: ['撤不回，或者动到钱和别人的利益', '批量联系客户、改别人的班、发薪、花预算。先给方案和依据，人批了再做。同类事批过一次，可以在批准的规则内自动跑。']
-  };
-  document.getElementById('levels').innerHTML = [1, 2, 3].map(l => {
-    const js = JOBS.filter(j => j.lv === l);
-    return `<div class="card"><div><span class="lv lv${l}">${LV[l]}</span></div><h3>${info[l][0]}</h3><p class="muted">${info[l][1]}</p>
-      <div class="list">${js.map(j => `<span>${String(j.no).padStart(2, '0')} ${j.t}</span>`).join('')}</div></div>`;
-  }).join('');
-})();
-
-/* 场景泳道 */
-const LANE = {
-  client: { n: '客户', c: 'a-client' }, human: { n: '人', c: 'a-human' },
-  rec: AG.rec, sch: AG.sch, gr: AG.gr, am: AG.am, bk: AG.bk
-};
-const SC = [
-  { id: 'fill', t: '周二下午，明天 10 点的客人取消了',
-    lanes: ['client', 'rec', 'sch', 'gr', 'human', 'am'],
-    steps: [
-      ['client', '发消息说明天来不了'],
-      ['rec', '读懂是取消。意思明确就取消并告知前台，留一段可撤销的时间；有歧义先问人'],
-      ['sch', '确认这个空档：明天 10 点，Miguel，按历史用时能接 2 小时内的单，前后两站在哪'],
-      ['gr', '给候选客户排序：到周期、离路线近、认 Miguel。排除已有预约和最近联系过的'],
-      ['human', '看三位候选和理由，批准触达。之后同类空档在这条规则内自动跑'],
-      ['rec', '先联系最合适的一位，超时再联系下一位'],
-      ['client', '第一位回：明天不行，周五可以吗'],
-      ['rec', '问过 Scheduling 后约到周五。原空档继续找第二位，对方接受，建预约，停止联系'],
-      ['am', '空档填上，记进本周简报。服务完成后记入收回的收入，回传给 Growth']
-    ],
-    notes: [
-      ['谁对结果负责', 'Growth 对空档有没有填上负责，但一条消息都没发。发消息和建预约都是 Receptionist。'],
-      ['为什么先问 Scheduling', '系统里写着 60 分钟的单，实际可能要 90 分钟。Growth 要先知道这个空档真正能接什么。'],
-      ['和今天的差别', 'Newson 手工走七步。Brian 的 bot 能自动走，但取消和补位之间没有人，也没有撤销时间。']
-    ] },
-  { id: 'roster', t: '周四，排下周的班',
-    lanes: ['sch', 'am', 'human', 'rec', 'gr'],
-    steps: [
-      ['sch', '把下周每个预约的时长和这只狗、这位美容师的历史用时比，找出偏长和偏短的'],
-      ['sch', '逐条看后面接的是什么。后面排得紧的多留余量，后面是空档的贴着平均值排'],
-      ['am', '汇成一批清单给店长，每条带历史用时。和其他 agent 的待批事项放在一起'],
-      ['human', '逐条回 Yes、No 或改数字。不回的不改，到预约当天自动作废'],
-      ['sch', '按批准的改约。需要换人时优先保留原来的美容师'],
-      ['rec', '通知受影响的客户和美容师'],
-      ['gr', '接手调整后多出来的空档，走填空档的流程'],
-      ['am', '下周对比实际用时和超时次数，把结果交给 Scheduling 修正估时']
-    ],
-    notes: [
-      ['照 Tilly 的优点做', '成批处理、每条带依据、默认不动、可以改数字，这四点都保留。'],
-      ['补上 email 做不到的', '逐条有状态，过期自动作废，谁批的有记录。'],
-      ['多一层检查', 'Tilly 的新时长接近历史平均。这里多看一步后面接的是什么，上门业务尤其需要。']
-    ] },
-  { id: 'diagnose', t: '月初，店主觉得到店少了',
-    lanes: ['human', 'bk', 'am', 'sch', 'gr', 'rec'],
-    steps: [
-      ['human', '问：这个月客人少了，要不要降价或者投广告'],
-      ['bk', '把收入按新客、老客、到店频率、客单价拆开'],
-      ['am', '诊断是哪一种：老客流失、新客变少、频率下降，还是定价问题'],
-      ['sch', '给出未来四周还有多少能卖的时段，分美容师和片区'],
-      ['am', '建议干预方式和目标，比如先激活 90 天没到店的老客，暂不投广告'],
-      ['human', '批准目标、预算和折扣上限'],
-      ['gr', '选人，定内容和渠道，在批准的上限内执行'],
-      ['rec', '联系客户并成单，同一位客人近期收过消息的跳过'],
-      ['bk', '服务完成后按来源记收入，把本来就会来的和新增的分开，回传给 Assistant Manager']
-    ],
-    notes: [
-      ['先诊断再花钱', 'Newson 在考虑降价或投广告。广告代理从怎么投出发，这里从要不要投出发。'],
-      ['为什么不先做这个', '变量多，验证周期长，还依赖外部数据和渠道。适合放在填空档跑通之后。'],
-      ['需要的数据', '同区域的聚合成交价能让诊断更准。数据政策允许到哪一步还不清楚。']
-    ] }
-];
-let curSc = 0;
-function renderSc() {
-  const s = SC[curSc];
+/* 页签二 */
+let curWf = EV[0].id;
+function renderWf() {
+  const e = EV.find(x => x.id === curWf), w = WF[curWf];
+  document.getElementById('wfHead').innerHTML = `<h3>${no2(e)} ${e.t}</h3><span class="muted">示意场景：${w.sc}</span>`;
   const lanes = document.getElementById('lanes');
-  lanes.style.gridTemplateColumns = `132px repeat(${s.steps.length}, minmax(168px, 1fr))`;
+  lanes.style.gridTemplateColumns = `150px repeat(${w.steps.length}, minmax(170px, 1fr))`;
   let h = '';
-  s.lanes.forEach(l => {
+  w.lanes.forEach(l => {
     h += `<div class="lane-l ${LANE[l].c}"><i></i>${LANE[l].n}</div>`;
-    s.steps.forEach(([who, txt], i) => {
+    w.steps.forEach(([who, txt, job], i) => {
       h += who === l
-        ? `<div class="step ${LANE[l].c}${l === 'human' ? ' human' : ''}"><b>${i + 1}</b>${txt}</div>`
+        ? `<div class="step ${LANE[l].c}"><div class="sh"><b>${i + 1}</b>${job ? `<span class="jobno ${l}" title="${JOB[job][1]}">${job}</span>` : ''}</div>${txt}</div>`
         : '<div class="lane-c"></div>';
     });
   });
   lanes.innerHTML = h;
-  document.getElementById('scNotes').innerHTML = s.notes.map(([a, b]) => `<div class="card"><h4>${a}</h4><p>${b}</p></div>`).join('');
-  document.querySelectorAll('#scTabs .fbtn').forEach((b, i) => b.setAttribute('aria-pressed', String(i === curSc)));
+  document.getElementById('wfNotes').innerHTML = w.notes.map(([a, b]) => `<div class="card"><h3>${a}</h3><p>${b}</p></div>`).join('');
+  document.querySelectorAll('#evpick .fbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === curWf)));
 }
-SC.forEach((s, i) => {
-  const b = el('button', 'fbtn', s.t);
-  b.type = 'button'; b.id = `sc-${s.id}`;
-  b.onclick = () => { curSc = i; renderSc(); };
-  document.getElementById('scTabs').appendChild(b);
+EV.forEach(e => {
+  const b = el('button', 'fbtn', `${no2(e)} ${short(e)}`);
+  b.type = 'button'; b.id = 'wf-' + e.id; b.dataset.id = e.id;
+  b.onclick = () => { curWf = e.id; renderWf(); };
+  document.getElementById('evpick').appendChild(b);
 });
-renderSc();
+renderWf();
+
+/* 页签三 */
+(function () {
+  const nav = document.getElementById('agnav'), box = document.getElementById('agents');
+  Object.keys(POD).forEach(k => {
+    const A = AG[k], P = POD[k];
+    nav.appendChild(el('a', `chip ${k}`, `<i></i>${P.n}`)).href = '#ag-' + k;
+    const jobs = Object.keys(JOB).filter(j => podOf(j) === k).map(j =>
+      `<div><span class="jobno ${k}">${j}</span><span>${JOB[j][0]} <span class="en">${JOB[j][1]}</span>${JOB[j][2] === 2 ? ' <span class="new">New</span>' : JOB[j][2] === 1 ? ' <span class="new">触发已澄清</span>' : ''}</span></div>`).join('');
+    const li = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+    const wfs = A.wf.map(id => { const e = EV.find(x => x.id === id); return `<button type="button" class="fbtn" data-wf="${id}">${no2(e)} ${short(e)}</button>`; }).join('');
+    const a = el('article', `agent ${k}`, `
+      <div class="ag-head"><h3>Pod ${k[1]}：${P.zh}</h3><span class="en">${P.n}</span></div>
+      <div class="ag-def"><p>${A.def}</p><p class="orig" lang="en">${esc(A.orig)}</p></div>
+      <div><h4>Core jobs</h4><div class="joblist" style="margin-top:6px">${jobs}</div></div>
+      <div class="ag-grid">
+        <div><h4>主要解决的痛点</h4>${li(A.pain)}</div>
+        <div><h4>需要输入的数据</h4>${li(A.data)}</div>
+        <div><h4>需要建的知识库</h4>${li(A.kb)}</div>
+        <div class="wide"><h4>参与的工作流</h4><div style="display:flex;flex-wrap:wrap;gap:6px">${wfs}</div></div>
+        <div><h4>人做的决定</h4><p>${A.human}</p></div>
+        <div class="two"><h4>指标（来自 Pods 表）</h4>${li(A.metric)}</div>
+        ${A.note ? `<div class="wide"><p class="small muted">${A.note}</p></div>` : ''}
+      </div>`);
+    a.id = 'ag-' + k;
+    box.appendChild(a);
+  });
+})();
+
+/* 页签切换 */
+const TABS = ['customers', 'workflows', 'agents'];
+function showTab(t, toTop) {
+  TABS.forEach(x => {
+    document.getElementById('panel-' + x).hidden = x !== t;
+    document.getElementById('tab-' + x).setAttribute('aria-selected', String(x === t));
+  });
+  if (toTop) document.querySelector('.maintabs').scrollIntoView();
+}
+document.querySelectorAll('.maintabs button').forEach(b => b.onclick = () => { showTab(b.dataset.tab, true); try { history.replaceState(null, '', '#' + b.dataset.tab); } catch (e) {} });
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-wf]');
+  if (!b) return;
+  curWf = b.dataset.wf; renderWf(); showTab('workflows', true);
+});
+function route() {
+  const h = location.hash.slice(1);
+  if (TABS.includes(h)) showTab(h);
+  else if (h.startsWith('ev-')) { showTab('customers'); const t = document.getElementById(h); if (t) t.scrollIntoView(); }
+  else if (h.startsWith('ag-')) { showTab('agents'); const t = document.getElementById(h); if (t) t.scrollIntoView(); }
+}
+window.addEventListener('hashchange', route);
+route();
 </script>
 </body>
 </html>
