@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>商家一周 Job 与多 Agent 协作</title>
-<meta name="claude:search" content="一份中文分析页，分三个页签。第一个把宠物服务商家一周里遇到的事按十类事件整理，每类贴出访谈、笔记和厂商案例的原文摘录，再给中文分析和 AI 能做的事。第二个按六个 agent 岗位和 37 件 core job 的分工，用泳道图还原每类事件里几个 agent 怎么配合。第三个逐个描述六个 agent：解决什么痛点、需要哪些数据、要建什么知识库、参与哪些流程。可以切换页签、切换事件。">
+<meta name="claude:search" content="一份中文分析页，分四个页签，其中一个专门拆解 Growth Agent 并按事件模拟它的工作。第一个把宠物服务商家一周里遇到的事按十类事件整理，每类贴出访谈、笔记和厂商案例的原文摘录，再给中文分析和 AI 能做的事。第二个按六个 agent 岗位和 37 件 core job 的分工，用泳道图还原每类事件里几个 agent 怎么配合。第三个逐个描述六个 agent：解决什么痛点、需要哪些数据、要建什么知识库、参与哪些流程。可以切换页签、切换事件。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
@@ -134,6 +134,29 @@ header.top .meta { margin-top: 10px; font-size: 13px; color: var(--ink-2); max-w
 .grid3 .card { font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
 .grid3 .card h3 { font-size: 15px; }
 .section-gap { margin-top: 34px; }
+.loop { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.loop .card { font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; border-top: 3px solid var(--p5); }
+.loop .card .n { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--p5); }
+.loop .card h3 { font-size: 15.5px; }
+.loop .card .q { color: var(--ink-2); }
+.fz { display: inline-block; font-size: 11.5px; line-height: 1; padding: 3px 6px; border-radius: 4px; white-space: nowrap; }
+.fz.g { background: var(--good-bg); color: var(--good); }
+.fz.y { background: var(--warn-bg); color: var(--warn); }
+.fz.r { border: 1px dashed var(--ink-2); color: var(--ink-2); }
+.sim { display: flex; flex-direction: column; gap: 8px; }
+.sim-step { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+.sim-step.human { border: 1.5px solid var(--ink); border-left-width: 4px; }
+.sim-meta { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.sim-meta .stage { font-size: 12px; font-weight: 600; color: var(--ink-2); letter-spacing: .04em; }
+.sim-meta .who { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.sim-meta .who i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.sim-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sim-body h3 { font-size: 15px; font-family: var(--font-body); font-weight: 600; }
+.draft { font-family: Georgia, "Times New Roman", serif; background: var(--bg); border: 1px dashed var(--ink-2); border-radius: 8px; padding: 9px 12px; font-size: 14px; line-height: 1.5; }
+.draft small { display: block; font-family: var(--font-body); font-size: 11.5px; color: var(--ink-2); margin-bottom: 3px; }
+.opp { border: 1.5px solid var(--p5); border-radius: 8px; padding: 10px 12px; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 12px; font-size: 13.5px; margin: 0; }
+.opp dt { color: var(--ink-2); } .opp dd { margin: 0; }
+.srcs { font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 3px; max-width: 60em; }
 .bq { font-family: Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.5; border-left: 3px solid var(--accent); padding-left: 9px; margin: 2px 0 4px; }
 .tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .bots { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
@@ -168,6 +191,8 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
   .two-col { grid-template-columns: 1fr; }
   .evnav { position: static; flex-direction: row; flex-wrap: wrap; }
   .verdicts, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim-step { grid-template-columns: 1fr; gap: 8px; } .sim-meta { flex-direction: row; align-items: center; gap: 12px; }
   .ag-grid { grid-template-columns: 1fr; } .ag-grid .wide, .ag-grid .two { grid-column: span 1; }
 }
 @media (max-width: 620px) {
@@ -181,7 +206,7 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
 <header class="top">
   <div class="wrap">
     <h1>商家的一周：从客户说了什么，到六个 agent 怎么配合</h1>
-    <p class="meta">整理于 2026-12-10，同日按 Pods 表重排为三个页签。依据：Pods「Roles and core jobs」表（六个岗位、37 件 core job）、MoeGo 白板、Brian 案例录像笔记、两位 Brian 的通话转录、关于 Newson 访谈的 ChatGPT 对话、六家客户通话合并总结、七份厂商客户案例。</p>
+    <p class="meta">整理于 2026-12-10，同日按 Pods 表重排，并加了 Growth Agent 页签，共四个页签。依据：Pods「Roles and core jobs」表（六个岗位、37 件 core job）、MoeGo 白板、Brian 案例录像笔记、两位 Brian 的通话转录、关于 Newson 访谈的 ChatGPT 对话、六家客户通话合并总结、七份厂商客户案例。</p>
     <div class="verdicts">
       <div class="card"><b>十类事件，证据最厚的是三类</b><span>有人来问、取消后出现空档、客人到了该回来的时间。这三类都有商家原话，也都有做出结果的案例。</span></div>
       <div class="card"><b>每类事件都要两到四个 agent 接力</b><span>没有一类能由一个 agent 独立做完。交接点上要定清楚：谁联系客户，谁改日历，谁批准。</span></div>
@@ -193,8 +218,9 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
 <nav class="maintabs" aria-label="页签">
   <div class="wrap" role="tablist">
     <button type="button" role="tab" id="tab-customers" data-tab="customers" aria-selected="true"><b>1</b>客户分析</button>
-    <button type="button" role="tab" id="tab-workflows" data-tab="workflows" aria-selected="false"><b>2</b>Agent 协作工作流</button>
-    <button type="button" role="tab" id="tab-agents" data-tab="agents" aria-selected="false"><b>3</b>六个 Agent 档案</button>
+    <button type="button" role="tab" id="tab-growth" data-tab="growth" aria-selected="false"><b>2</b>Growth Agent</button>
+    <button type="button" role="tab" id="tab-workflows" data-tab="workflows" aria-selected="false"><b>3</b>Agent 协作工作流</button>
+    <button type="button" role="tab" id="tab-agents" data-tab="agents" aria-selected="false"><b>4</b>六个 Agent 档案</button>
   </div>
 </nav>
 
@@ -213,6 +239,138 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
     <div class="two-col">
       <nav class="evnav" id="evnav" aria-label="事件目录"></nav>
       <div class="events" id="events"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="panel-growth" role="tabpanel" aria-labelledby="tab-growth" hidden>
+  <div class="wrap">
+    <h2>Growth Agent：拆解和模拟</h2>
+    <p class="lede">底稿是你的 Growth Agent 笔记。这一页把它展开：这个 agent 管什么、每一步读什么和产出什么、哪些数据拿得到、同类产品做到哪、风险在哪。最后按页签一的事件模拟它实际怎么干活。场景里的店名、人名和数字都是示意。</p>
+
+    <div class="grid3" style="margin-top:0">
+      <div class="card"><h3>它是 Pods 表里的 Marketer</h3><p>对应 Pod 5 的五件 job：<span class="jobno p5">5.1</span> 叫回老客、<span class="jobno p5">5.2</span> 填淡日、<span class="jobno p5">5.3</span> 线索转首单、<span class="jobno p5">5.4</span> 赢得评价、<span class="jobno p5">5.5</span> 带来新客。</p></div>
+      <div class="card"><h3>它决定找谁、说什么、什么时候说</h3><p>对话和成单归 Receptionist。价格和产能规则归 Assistant manager。Growth 手里的东西是名单、内容、时机和每位客户的联系记录。</p></div>
+      <div class="card"><h3>它的优势在两头都有数据</h3><p>纯营销工具知道发了什么，不知道车在哪、哪个时段空、谁最后来了。MoeGo 同时有触达、产能、路线和预约，能把一条消息算到一个被填上的时段。</p></div>
+    </div>
+
+    <h2 class="section-gap">五步闭环</h2>
+    <p class="lede">笔记里是监控、创造内容、发放内容、分析回顾四步，并建议在监控之后加一层诊断与决策。我同意加这一层，它是这个 agent 和一套自动化规则的区别所在。</p>
+    <div class="loop">
+      <div class="card"><span class="n">1</span><h3>监控</h3><p class="q">发生了什么？</p><p>读平台内的客户、宠物、预约、产能、路线，和平台外的评价、社媒、广告。</p><p class="small muted">产出：一组信号</p></div>
+      <div class="card"><span class="n">2</span><h3>诊断与决策</h3><p class="q">现在最该做哪件？</p><p>把信号变成排好序的增长机会，每条写明值多少钱、对谁、怎么做。先看产能再决定拉不拉客。</p><p class="small muted">产出：机会清单</p></div>
+      <div class="card"><span class="n">3</span><h3>创造内容</h3><p class="q">说什么？</p><p>消息、邮件、帖子、评价回复、优惠，还有给 AI Receptionist 的话术要点。</p><p class="small muted">产出：待批准的草稿</p></div>
+      <div class="card"><span class="n">4</span><h3>发放</h3><p class="q">对谁、在哪、何时？</p><p>选渠道和时间，排成序列，受联系上限和同意状态约束。客户一回复就交给 Receptionist。</p><p class="small muted">产出：已发送和交接</p></div>
+      <div class="card"><span class="n">5</span><h3>复盘</h3><p class="q">有没有用？</p><p>按预约、填上的时段、收入算，和对照组比。结果写回第 1 步，也写进给老板的周报。</p><p class="small muted">产出：周报和学到的规则</p></div>
+    </div>
+
+    <h2 class="section-gap">第 1 步 监控：数据从哪来，拿不拿得到</h2>
+    <p class="lede">笔记里把外部社媒数据放在最前面。调研下来，平台内的数据价值更高也更可得，外部数据里有几项拿不到或有门槛。右列是我对可得性的判断。</p>
+    <div class="tbl-wrap"><table class="bots">
+      <thead><tr><th>数据</th><th>用来做什么</th><th>可得性</th></tr></thead>
+      <tbody>
+        <tr><td><b>客户和宠物档案</b></td><td>分层（活跃、到周期、沉睡、线索、会员）；每只宠物自己的洗护周期</td><td><span class="fz g">已有</span> 在 MoeGo 里。按品种毛况的周期需要补一张参照表</td></tr>
+        <tr><td><b>预约和产能</b></td><td>未来哪天、哪位美容师、哪个片区低于目标；历史空置</td><td><span class="fz g">已有</span> 目标利用率要商家自己定</td></tr>
+        <tr><td><b>路线和地址</b></td><td>上门业务按片区和日子选人；挨着已有预约的空档更值钱</td><td><span class="fz g">已有</span> 纽约 Brian 指出按邮编和里程不准，要算路况</td></tr>
+        <tr><td><b>消息和回复历史</b></td><td>联系上限、偏好渠道、常回复的时间、退订</td><td><span class="fz g">已有</span> 需要汇成一份跨渠道的联系记录</td></tr>
+        <tr><td><b>弃单和未成单的咨询</b></td><td>线索跟进；统计没约成的原因</td><td><span class="fz g">已有</span> 弃单名单已有。电话和社媒咨询要靠 Receptionist 记下来</td></tr>
+        <tr><td><b>实际用时和价格</b></td><td>哪些服务利润高，优先推什么</td><td><span class="fz y">有条件</span> 靠签到签退，两位 Brian 都说记录不全</td></tr>
+        <tr><td><b>Google 商家评价</b></td><td>评分、评价数、回复率；起草回复</td><td><span class="fz y">有条件</span> API 能读评价和回复，但要向 Google 申请访问，且每家商家要授权</td></tr>
+        <tr><td><b>商家自己的 Instagram、Facebook</b></td><td>哪类内容表现好；回评论和私信；发帖</td><td><span class="fz y">有条件</span> 商家授权后可读可发，应用要过 Meta 审核</td></tr>
+        <tr><td><b>商家自己的 TikTok</b></td><td>发视频，读自己视频下的评论</td><td><span class="fz y">有条件</span> 应用过审前只能发到私密账号；每个账号每天约 15 条的上限</td></tr>
+        <tr><td><b>竞品的 Instagram</b></td><td>同行发了什么、互动多少</td><td><span class="fz y">有限</span> 只能查已知账号的公开帖子和点赞、评论计数。没有历史趋势。评论内容这次没查到能拿</td></tr>
+        <tr><td><b>评论者是谁</b></td><td>笔记 2.1-C：判断评论的人是潜在客户、老客还是别家的客户</td><td><span class="fz r">基本拿不到</span> 平台不给评论者的背景。和 MoeGo 客户做匹配还有隐私问题</td></tr>
+        <tr><td><b>广告</b></td><td>自己的花费和转化；同行在投什么</td><td><span class="fz y">有条件</span> 自己的要授权广告账户。同行的可看 Meta 的公开广告库</td></tr>
+        <tr><td><b>Yelp、Nextdoor</b></td><td>本地口碑</td><td><span class="fz r">未查清</span> 这次没查到可靠资料，待核实</td></tr>
+        <tr><td><b>天气、节假日、本地活动</b></td><td>换毛季、节前高峰、雨天改约</td><td><span class="fz g">容易</span> 公开数据</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted" style="margin-top:8px">笔记 2.1-C 的想法可以换一条路实现：评论者拿不到背景，但他一旦在评论或私信里说想约，就可以收集信息变成线索。St. Louis 的 Brian 的 Molly 已经在这么做。</p>
+
+    <h2 class="section-gap">第 2 步 诊断与决策</h2>
+    <div class="grid3" style="margin-top:0">
+      <div class="card"><h3>产出是机会卡</h3><p>每张卡五项：是什么、值多少钱、对谁做、怎么做、需要老板做什么。老板看到的是三五张排好序的卡，可以批准、修改或忽略。</p><p class="small muted">排序用预计增量收入：时段数 × 客单价 × 接受概率，减去折扣和打扰成本。</p></div>
+      <div class="card"><h3>先看产能，再决定做什么</h3><p>有空档时：叫回老客、填淡日、跟进线索。排满时：停发促销，改做请评价、推会员、推加项，并把涨价和 waitlist 的建议交给 Assistant manager。</p><p class="small muted">可以细到片区：同一家店 A 区满、B 区空。</p></div>
+      <div class="card"><h3>四类触发</h3><p><b>定时</b>：每天扫到周期的宠物，每周一出计划，每月复盘。<b>事件</b>：弃单、未成单的咨询、结账、新评价。<b>阈值</b>：未来 7 天利用率低于目标、老客间隔拉长。<b>人发起</b>：老板说想推一个新套餐。</p></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:14px"><table class="bots">
+      <thead><tr><th>增长杠杆</th><th>Growth Agent 做的</th><th>对应 job</th><th>材料里的证据</th></tr></thead>
+      <tbody>
+        <tr><td><b>留存和复购</b></td><td>按每只宠物的周期提醒；定期预约快用完时续排</td><td><span class="jobno p5">5.1</span></td><td>最厚。KLŌS 三条流程带来 1,100 多个预约；Brian 的 Reese</td></tr>
+        <tr><td><b>召回沉睡客户</b></td><td>按流失原因分组，分别写内容</td><td><span class="jobno p5">5.1</span></td><td>Willo 带回 324 位，Trifecta 三个月带回 260 位</td></tr>
+        <tr><td><b>填淡日</b></td><td>提前几天按日子和片区定向</td><td><span class="jobno p5">5.2</span></td><td>薄。只有 Ruff Life 整批发邮件的结果</td></tr>
+        <tr><td><b>线索转化</b></td><td>弃单、来电没约、社媒留言的跟进</td><td><span class="jobno p5">5.3</span></td><td>厚。Ruff Life 追回 332 条里的 121 条；纽约 Brian 说丢了很多预约</td></tr>
+        <tr><td><b>口碑</b></td><td>请好评、回评价、差评私下转老板</td><td><span class="jobno p5">5.4</span></td><td>KLŌS 160 条 Google 评价</td></tr>
+        <tr><td><b>获客</b></td><td>内容、广告、本地搜索；先回答要不要投</td><td><span class="jobno p5">5.5</span></td><td>Petstop 说投放成本涨了六成；纽约 Brian 想按邮编决定投哪</td></tr>
+        <tr><td><b>提升客单价</b></td><td>决定给谁推什么加项或会员，对话里由 Receptionist 推</td><td><span class="jobno p1">1.7</span> 归 Receptionist</td><td>Buff Wax Spot 加项接受率 40%</td></tr>
+        <tr><td><b>推荐</b></td><td>老带新，上门业务可以按邻居做</td><td>Pods 表里没有单列</td><td>材料里没有证据，是笔记的设想</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 class="section-gap">第 3、4 步 内容和发放</h2>
+    <div class="grid3" style="margin-top:0">
+      <div class="card"><h3>内容从三处来</h3><p>美容师每天拍的照片是最好的素材。商家过去发过的内容用来学语气。客人在各渠道最常问的问题是选题。每条内容带可追踪的预约链接。</p></div>
+      <div class="card"><h3>优惠有护栏</h3><p>最高折扣、每月折扣预算、有效期，都由老板或 Assistant manager 定。本来就会来的人不发折扣。先发不带优惠的，没人接再用。</p></div>
+      <div class="card"><h3>给 AI Receptionist 的简报</h3><p>当前有什么活动、这位来电的客人适合推什么、哪些时段优先给出去。Growth 写简报，Receptionist 在对话里用。</p></div>
+      <div class="card"><h3>一份联系记录，一个上限</h3><p>每位客户每周和每月最多被联系几次，短信、邮件、电话合并算。填空档、填淡日、叫回老客三件事共用。这是 Pods 表点名的 open point。</p></div>
+      <div class="card"><h3>序列，不是每个渠道各发一遍</h3><p>比如短信，3 天没回发邮件，高价值的客人第 7 天再由 AI Receptionist 打一次电话。走完就标记停止。Pods 表对 5.1 的完成定义里就包含这一条。</p></div>
+      <div class="card"><h3>按动作类型放权</h3><p>到周期提醒、评价邀请：做完告知。带折扣的、群发的、公开发帖：先批准。回差评：只起草。新商家全部从先批准开始。</p></div>
+    </div>
+    <div class="card" style="margin-top:12px;font-size:14px;display:flex;flex-direction:column;gap:6px">
+      <h3>短信和电话的合规是硬约束</h3>
+      <p>美国的 TCPA 管营销短信和自动外呼。调研里确认的几点：客户退订一条营销短信，等于退订这个发送方的全部营销短信；退订要在规定的工作日内处理，现行口径是 10 个工作日；商家之间不能共用同一份同意。</p>
+      <p>没能确认的：新版退订规则的生效日期各家律所写得不一致；营销短信要事先书面同意、发送时间限制在当地早 8 点到晚 9 点、10DLC 注册，这三条是行业里的通行说法，这次的调研结果没有覆盖到。上线前要请法务核一遍。</p>
+      <p>对设计的影响：同意状态是每条消息发出前的必查项。弃单跟进算不算营销，要先有结论。</p>
+    </div>
+
+    <h2 class="section-gap">第 5 步 复盘</h2>
+    <div class="grid3" style="margin-top:0">
+      <div class="card"><h3>指标落到预约和钱</h3><p>Pods 表给的五个：到回访点的客户里约了下一次的比例、目标日子新增的预约数、线索到首约的转化率、每 100 次到店的评价数、每位新客的成本。</p></div>
+      <div class="card"><h3>留对照组</h3><p>每次留一小部分符合条件的人不发，才知道多少人是本来就会来的。七个厂商案例都没有对照组，这是它们的数字不能直接信的原因。小店样本小，要累计几周再看。</p></div>
+      <div class="card"><h3>一份老板看得完的周报</h3><p>本周做了哪三件事，填了几个时段，带来多少收入，花了多少折扣，下周建议做哪两件。St. Louis 的 Brian 已经让 Chief 出这样一张看板。</p></div>
+    </div>
+
+    <h2 class="section-gap">同类产品做到哪了</h2>
+    <p class="lede">以下来自各家自己的产品页和新闻稿，效果是厂商的说法，没有独立验证。</p>
+    <div class="tbl-wrap"><table class="bots">
+      <thead><tr><th>产品</th><th>做什么</th><th>对 MoeGo 的启发</th></tr></thead>
+      <tbody>
+        <tr><td><b>Zenoti AI Marketer</b></td><td>它的 AI Workforce 里的一个 agent。自动建营销活动、分人群、做收入归因、召回流失客人</td><td>同样是预约型业务，定位最接近。它把营销 agent 和接待 agent 分开卖</td></tr>
+        <tr><td><b>Vagaro Vera</b></td><td>其中的 Fill My Books 把有空档的商家用邮件和推送推给 Vagaro 平台上的消费者</td><td>它有消费者端的流量可以导。MoeGo 没有，只能做商家自己的客户</td></tr>
+        <tr><td><b>Klaviyo Composer</b></td><td>用一句话的需求生成整套活动：人群、各渠道文案、时间。面向客户的内容发出前要批准</td><td>批准这一关是默认的。报道提到内置对照组测试。它是电商工具，没有产能概念</td></tr>
+        <tr><td><b>St. Louis Brian 的 bot</b></td><td>Phil 填三天内的空档，Reese 续定期预约，Molly 发社媒和接留言</td><td>商家自己已经搭出来了。他缺的是偏好美容师的识别、团队可见、API</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small muted" style="margin-top:8px">Zenoti 2026 年的行业报告说各类门店的新客都在减少，专门店降 7%，综合店降 5%。这和 Petstop、Newson 的说法一致：先做手里的客户。</p>
+
+    <h2 class="section-gap">按事件模拟 Growth Agent 的工作</h2>
+    <p class="lede">六个场景对应页签一的事件。每个场景从触发开始，走到复盘。左边是阶段和执行方，绿色是 Growth Agent，其他颜色是它交接的对象，黑框是人。</p>
+    <div class="evpick" id="simpick"></div>
+    <div class="wf-head" id="simHead"></div>
+    <div class="sim" id="simBody"></div>
+
+    <h2 class="section-gap">分三期做，和六个待定问题</h2>
+    <div class="grid3" style="margin-top:0">
+      <div class="card"><h3>一期：平台内的闭环</h3><p>按宠物周期叫回老客、弃单和线索跟进、结账后请评价。数据都在 MoeGo 里，能直接算到预约。同时建好联系记录、同意状态和对照组。</p></div>
+      <div class="card"><h3>二期：和产能挂钩</h3><p>填淡日、按片区和路线定向、产能已满时自动换打法。需要商家定目标利用率，需要 Assistant manager 的优惠规则。</p></div>
+      <div class="card"><h3>三期：平台外</h3><p>商家自己的社媒发帖和回评论、Google 评价回复、广告建议、同行的公开数据。每一项都有平台审核或授权的门槛。</p></div>
+    </div>
+    <div class="open-q" style="margin-top:16px">
+      <p><b>和 AI Receptionist 的边界。</b>我的建议：Growth 发出第一条消息，客户一回复，对话就归 Receptionist。两者共用同一份客户记忆和联系记录。外呼由 Receptionist 打，Growth 给名单和要点。</p>
+      <p><b>填空档归谁。</b>Pods 表把 1.4 给了 Receptionist。Growth 提供候选排序和联系记录，不直接联系。模拟的第四个场景按这个分工画。这个分工是否合适值得再讨论，因为选人的逻辑和 5.2 几乎一样。</p>
+      <p><b>默认的放权级别。</b>建议新商家全部先批准，按动作类型逐项放开，放开的依据是这类动作连续多少次被原样批准。</p>
+      <p><b>目标用户。</b>没有前台的老板（纽约 Brian）要的是全托管加一份周报。有办公室团队的（St. Louis Brian）要的是团队可见、可接管。有专职市场的多店商家要的是按品牌批内容。三种形态差别大。</p>
+      <p><b>弃单跟进算不算营销短信。</b>直接影响能不能在 5 分钟内自动发。要法务给结论。</p>
+      <p><b>怎么收费。</b>按增量收入收费需要对照组被客户认可。先用周报把增量讲清楚，再谈按效果。</p>
+    </div>
+
+    <h2 class="section-gap" style="font-size:17px">这一页的调研来源</h2>
+    <div class="srcs">
+      <span>Meta：<a href="https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/business-discovery">Instagram Business Discovery</a>、<a href="https://developers.facebook.com/docs/features-reference/instagram-public-content-access">Instagram Public Content Access</a></span>
+      <span>TikTok：<a href="https://developers.tiktok.com/doc/content-posting-api-get-started">Content Posting API</a>、<a href="https://developers.tiktok.com/doc/content-sharing-guidelines">Content Sharing Guidelines</a></span>
+      <span>Google：<a href="https://developers.google.com/my-business/content/overview">Business Profile APIs 概览</a>、<a href="https://developers.google.com/my-business/content/policies">政策</a></span>
+      <span>TCPA：<a href="https://www.twilio.com/en-us/blog/insights/best-practices/update-to-fcc-tcpa-consent-revocation-rules">Twilio 的说明</a>、<a href="https://www.nelsonmullins.com/insights/alerts/fcc-download/all/fcc-adopts-overhaul-of-tcpa-consent-revocation-rules-revoke-all-narrowed-exclusive-opt-out-methods-permitted-and-fraud-alert-exemption-expanded">Nelson Mullins</a>、<a href="https://www.steptoe.com/en/news-publications/order-out-of-chaos-fccs-new-tcpa-consent-revocation-rules-go-into-effect-on-november-25-2026.html">Steptoe</a></span>
+      <span>同类产品：<a href="https://zenoti.com/ai-workforce">Zenoti AI Workforce</a>、<a href="https://www.vagaro.com/en-au/pro/business-ai">Vagaro Business AI</a>、<a href="https://www.klaviyo.com/composer/ai-marketing-agent-for-campaigns">Klaviyo Composer</a>、<a href="https://www.techwyse.com/news/platform-updates/klaviyo-ai-agents-headless-campaign-execution-kbos-2026">TechWyse 对 Klaviyo 的报道</a></span>
     </div>
   </div>
 </div>
@@ -875,8 +1033,90 @@ renderWf();
   });
 })();
 
+/* Growth Agent 模拟 */
+const WHO = { g: ['Growth Agent', 'p5'], r: ['Receptionist', 'p1'], m: ['Assistant manager', 'p6'], h: ['店长', 'human'], c: ['客户', 'client'] };
+const ul = a => '<ul>' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+const draft = (label, text) => `<div class="draft" lang="en"><small>${label}</small>${text}</div>`;
+const opp = o => '<dl class="opp">' + Object.entries(o).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl>';
+const SIM = [
+  { id: 'slow', t: '未来几天排不满', sc: '上门美容，两辆车。周五下午。', steps: [
+    ['触发', 'g', '阈值触发：未来 7 天的利用率', '<p>周五 16:00 例行检查。下周三 58%，周四 61%，目标是 80%。两天一共 7 个空档，其中 4 个紧挨着已有预约。</p>'],
+    ['监控', 'g', '读了什么', ul(['两辆车下周三、周四的路线：周三上午在 63119 片区，周四下午在 63122 片区', '每只宠物的周期和上次到店时间', '联系记录和每位客户的同意状态', 'Assistant manager 定的规则：淡日先不打折，到周一中午还空着才用优惠，最高 $10'])],
+    ['诊断', 'g', '筛人，出一张机会卡', '<p>612 位有效客户 → 388 位没有未来预约 → 96 位在周期到期前后 10 天内 → 52 位住在这两天路线 10 分钟车程内 → 41 位在 14 天内没被联系过且同意接收营销短信。</p>' + opp({ '是什么': '填下周三、周四的 7 个空档', '值多少': '全部填上约 $640。按过去的接受率预计填 4 个，约 $370', '对谁': '41 位，留 4 位不发做对照，发 37 位', '怎么做': '短信，不带折扣，每条写明车到她那个片区的日子和一个具体时段', '需要你': '批准名单和文案' })],
+    ['内容', 'g', '草稿', draft('短信，示意', "Hi Dana, this is Happy Tails Mobile Grooming. We'll be in your neighborhood next Wednesday morning, and Milo is coming up on 6 weeks. Want the 10:30 spot? Reply YES or choose a time: [link]. Reply STOP to opt out.")],
+    ['审批', 'h', '改了一处后批准', '<p>店长去掉了 3 位固定找另一位美容师的客人，她们还没打偏好标签。Growth 把这 3 位的偏好写回档案。</p>'],
+    ['发放', 'g', '周六 10:00 发出 34 条', '<p>先发给对应「紧挨已有预约」时段的人。每条计入这位客户本周的联系次数。</p>'],
+    ['承接', 'r', '9 人回复，对话交给 Receptionist', '<p>Receptionist 确认时段并建预约。两人想要同一个时段，后回的那位拿到相邻的时段。</p>'],
+    ['触发', 'g', '周一 12:00 还剩 2 个空档', '<p>按规则启用优惠。从没回复的人里挑最可能来的 12 位，发第二条，带 $10 优惠。每人本周最多两条，到此为止。</p>'],
+    ['复盘', 'g', '结果写进周报', '<p>7 个空档填了 6 个，收入 $548，折扣花了 $10。对照组 4 人里没有人自己来约，样本太小，累计到下个月再下结论。</p><p>记下两条：带具体时段的消息比只带链接的回复多；周三上午那个片区响应最好。</p>']
+  ] },
+  { id: 'rebook', t: '客人到了该回来的时间', sc: '每天早上的例行扫描，以一只迷你 doodle 为例。', steps: [
+    ['触发', 'g', '定时：每天 9:00 扫到回访点的宠物', '<p>今天有 14 只到了回访点，而且没有下一次预约。</p>'],
+    ['监控', 'g', '以 Bella 为例', ul(['过去 5 次的间隔是 41、44、39、47、43 天，中位数 43 天。今天是第 44 天', '这个品种和毛况的通常间隔是 4 到 6 周', '主人偏好短信，通常晚上 7 点以后回复', '固定找同一位美容师，常约周四下午'])],
+    ['诊断', 'g', '排除检查和产能检查', '<p>14 只里排除 5 只：3 只其实已经约了，1 只的主人上周刚收到过填空档的消息，1 只在档案里标记已去世。剩 9 只。</p><p>Bella 常约的周四下午，下周有空。产能没问题，可以发。</p>'],
+    ['内容', 'g', '草稿', draft('短信，示意', "Hi Sam, Bella is due for her groom. It's been about 6 weeks. Linda has Thursday the 18th at 2:00 PM open. Want it? Reply YES, or pick another time: [link]. Reply STOP to opt out.")],
+    ['发放', 'g', '晚上 7:05 自动发', '<p>到周期提醒已经放到「做完告知」这一级，不用逐条批。店长在当天的汇总里能看到发了哪 9 条。</p>'],
+    ['发放', 'g', '没回复时的序列', ul(['第 3 天：发邮件，附上次做完的照片', '第 7 天：消费高的客人生成一条外呼任务交给 AI Receptionist，附要点', '第 14 天：标记这一轮结束，下个周期再来。一轮最多 3 次'])],
+    ['承接', 'r', 'Sam 第二天回：周五行吗？', '<p>Receptionist 查到周五 11:00 有空，建预约，顺带核对疫苗是否还有效。Growth 收到「已约」的回传，停掉序列。</p>'],
+    ['复盘', 'g', '每周看一个数', '<p>本周到回访点 61 只，约了 38 只，62%。上个月用固定 6 周提醒时是 51%。</p><p>回复最多的是第一条短信。第 7 天的电话带回 4 位，都是半年以上的老客。</p>']
+  ] },
+  { id: 'inbound', t: '有人来问：线上预约没下完', sc: '一位新客在线上预约停在选时间那一步。', steps: [
+    ['触发', 'g', '事件：弃单', '<p>她填了手机号和狗的信息（金毛，70 磅），在选时间那一步停了 3 分钟后离开。</p>'],
+    ['监控', 'g', '她看到了什么', '<p>她翻的是本周的时间，本周已经没有可约的。页面上最近的时段在 9 天后。</p><p>Ruff Life 问出来的弃单原因，前两条是想尽快约和没有合适的时段。</p>'],
+    ['诊断', 'g', '先问 Receptionist 能不能挤出更近的时间', '<p>Receptionist 回：周四 15:30 可以，离前一站 8 分钟车程，这位美容师能做大型犬。</p><p>同意状态：她在表单里勾了接收短信。如果没勾，只能发一条和这次预约直接相关的跟进，不带促销内容。这一条要法务确认。</p>'],
+    ['内容', 'g', '草稿', draft('短信，示意', "Hi, this is Happy Tails. Looks like you didn't find a time that worked for Cooper. We can do this Thursday at 3:30 PM. Want us to hold it? Reply YES. Reply STOP to opt out.")],
+    ['发放', 'g', '5 分钟内发出', '<p>这类消息越快越好。Ruff Life 的老板对这件事的要求是马上。</p>'],
+    ['承接', 'r', '她回了 YES', '<p>Receptionist 建预约，发协议和表单。如果她回的是问价格，Receptionist 按品种和毛况报价。</p>'],
+    ['发放', 'g', '如果没回', '<p>24 小时后再发一条。之后记为线索，进入 5.3 的跟进，总共最多 3 次，然后标记放弃。</p>'],
+    ['复盘', 'g', '每月看原因分布', '<p>本月弃单 47 条，追回 19 条。没约成的原因：没有合适时间 21 条，分心 11 条，缺宠物资料 9 条，价格 6 条。</p><p>「没有合适时间」占得最多。这是产能问题，Growth 把它交给 Assistant manager：新客三天内约不上的比例是多少。</p>']
+  ] },
+  { id: 'cancel', t: '客户取消，空档出现', sc: 'Growth Agent 在这类事件里是配合方。', steps: [
+    ['触发', 'r', '周二 15:10，明天 10:00 的客人取消', '<p>Receptionist 处理取消，然后向 Growth 要一份候选名单。</p>'],
+    ['诊断', 'g', '返回排好序的候选', '<p>能接这个时段的有 23 人，按接受的可能性排序，每人附一句理由：到周期第几天、住得多近、是否认这位美容师、平时哪天约。</p><p>排除了 6 人：2 人本周已被联系两次，1 人退订，3 人固定找别的美容师。</p><p>另外标出 3 位很久没来的客人，建议优先，因为填上空档的同时也是一次召回。</p>'],
+    ['发放', 'r', 'Receptionist 逐个联系', '<p>先问 Waitlist，再按名单往下。有人接受就建预约并停止。到截止时间还没填上就标记。联系客户的是 Receptionist，这是 Pods 表里 1.4 的分工。</p>'],
+    ['监控', 'g', '记下每一次联系', '<p>每条消息计入联系记录。客人回「这周不在」这类原因，写回她的档案，下次排序用。</p>'],
+    ['复盘', 'g', '每周更新排序', '<p>看哪类人最常接临时空档：住得近的，还是到周期的。结果用来调下一周的排序。</p><p>七个厂商案例都从名单出发，没有一个从空档出发，这件事没有现成的参照数字。</p>']
+  ] },
+  { id: 'checkout', t: '服务结束：评价和内容', sc: '一单顺利的服务结账之后，和另一单不太顺的。', steps: [
+    ['触发', 'g', '事件：服务完成并付款', '<p>Luna 的美容做完了，主人已付款。</p>'],
+    ['监控', 'g', '这一单的信号', ul(['按时完成，给了 22% 的小费', '主人回了一句 she looks amazing', '美容师拍了 before 和 after', '这位客人还没写过 Google 评价', '协议里已同意照片用于社媒'])],
+    ['诊断', 'g', '满意就请公开评价，不满意就转老板', '<p>Luna 这单信号好，发评价邀请。</p><p>同一天另一单，主人回的是 a bit shorter than I asked。这单不发公开链接，转给老板，建一条跟进任务。</p>'],
+    ['内容', 'g', '三份草稿', draft('评价邀请短信，示意', "Thanks for having us today! If Luna's groom made you smile, would you share a quick review? [link]. It really helps Linda and our small team. Reply STOP to opt out.") + draft('Instagram 帖子，示意', "Luna before and after her spring tidy-up with Linda. We're in Webster Groves on Wednesdays. Book: [link]")],
+    ['审批', 'h', '帖子要批，邀请不用', '<p>评价邀请在付款 2 小时后自动发。帖子进待批准，店长点一下，排到周四发。St. Louis 的 Brian 每周四发点名表扬美容师的评价。</p>'],
+    ['发放', 'g', '发帖的平台限制', '<p>Instagram 和 Facebook 用商家授权的账号发。TikTok 在应用过审之前只能发到私密账号，这一条决定了 TikTok 排在后面做。</p>'],
+    ['承接', 'r', '帖子下有人问：你们来 Kirkwood 吗？', '<p>Growth 回复并问清狗的情况，交给 Receptionist 查时间，再在原渠道报出可约的时间。这是 Brian 的 Molly 和 Sadie 现在的配合方式。</p>'],
+    ['复盘', 'g', '评价数和回复', '<p>每 100 次到店的评价数从 3 条到 8 条。新评价来了由 Growth 起草回复，好评自动回，差评只起草，等老板改。</p>']
+  ] },
+  { id: 'review', t: '经营复盘：客人少了，要不要投广告', sc: '月初。老板问了一句话。', steps: [
+    ['触发', 'h', '老板发起', '<p>这个月客人少了，要不要降价，或者投点广告？</p>'],
+    ['监控', 'g', '把收入拆开', ul(['上月收入降 8%', '老客的到店间隔从 6.1 周拉长到 6.9 周', '新客 21 位，前一个月 22 位，基本没变', '客单价持平', '按片区：A 区利用率 94%，等位 11 人；B 区 57%'])],
+    ['监控', 'g', '看一眼外面', '<p>查了 3 个已知同行账号近 30 天的公开帖子：发了多少条、点赞和评论数。能看到的只有这些。有一家在发节日优惠。</p><p>Google 评分 4.8，评价数比上月多 6 条。</p>'],
+    ['诊断', 'g', '三张机会卡，按预计收入排', opp({ '第一': '老客间隔拉长。41 位超期客户，预计带回约 $2,900。进入叫回序列，不打折', '第二': 'B 区填不满。建议只在 B 区的邮编投放，预算 $300，同时做邻居推荐。预计 8 位新客', '第三': 'A 区已满。停发所有促销。涨价和 waitlist 的建议转给 Assistant manager', '不建议': '全面降价。新客没有减少，问题出在老客的间隔' })],
+    ['审批', 'h', '批了前两张，定下护栏', '<p>预算 $300，折扣上限 $10。第三张转给 Assistant manager。</p>'],
+    ['内容', 'g', '各自的内容', ul(['叫回：按每只宠物的周期写，不带优惠', '广告：用 B 区客人的 before 和 after，投放时排除已有客户名单', '邻居推荐：给 B 区的老客发，邻居同一天约，两家各减 $10', '选题：上月各渠道被问得最多的三个问题，各做一条内容'])],
+    ['承接', 'r', '广告带来的咨询', '<p>Receptionist 接住并成单，来源记到线索来源里，月底才算得出每位新客的成本。</p>'],
+    ['复盘', 'g', '下月 1 号对账', '<p>看三个数：老客间隔有没有回到 6 周出头，B 区利用率，每位新客的成本。老板接受了几张卡，也记下来。</p>']
+  ] }
+];
+let curSim = SIM[0].id;
+function renderSim() {
+  const x = SIM.find(q => q.id === curSim), e = EV.find(q => q.id === x.id);
+  document.getElementById('simHead').innerHTML = `<h3>${x.t}</h3><span class="muted">${x.sc}</span><a class="small" href="#ev-${x.id}">看这类事件的原文</a>`;
+  document.getElementById('simBody').innerHTML = x.steps.map(([st, who, h, body], i) =>
+    `<div class="sim-step ${WHO[who][1]}"><div class="sim-meta"><span class="stage">${i + 1} · ${st}</span><span class="who"><i></i>${WHO[who][0]}</span></div><div class="sim-body"><h3>${h}</h3>${body}</div></div>`).join('');
+  document.querySelectorAll('#simpick .fbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === curSim)));
+}
+SIM.forEach(x => {
+  const e = EV.find(q => q.id === x.id);
+  const b = el('button', 'fbtn', `${no2(e)} ${short(e)}`);
+  b.type = 'button'; b.dataset.id = x.id;
+  b.onclick = () => { curSim = x.id; renderSim(); };
+  document.getElementById('simpick').appendChild(b);
+});
+renderSim();
+
 /* 页签切换 */
-const TABS = ['customers', 'workflows', 'agents'];
+const TABS = ['customers', 'growth', 'workflows', 'agents'];
 function showTab(t, toTop) {
   TABS.forEach(x => {
     document.getElementById('panel-' + x).hidden = x !== t;
