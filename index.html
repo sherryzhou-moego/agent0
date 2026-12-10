@@ -1342,6 +1342,7 @@ function renderIv() {
     ivBlock({ t: x.blk.t, min: 20, why: '这一类专用。按对方热身时说的情况挑着问，不必九题都问完。', q: x.blk.q }, 'core'),
     ivBlock(IV_FULL, 'branch'), ivBlock(IV_CONCEPT), ivBlock(IV_CLOSE)].join('');
   document.querySelectorAll('#ivpick .fbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === curIv)));
+  if (window.reHL) window.reHL();
 }
 IVT.forEach(x => {
   const b = el('button', 'fbtn', x.t); b.type = 'button'; b.dataset.id = x.id;
@@ -1394,77 +1395,122 @@ route();
   const API = 'https://ngjfyvnhnfqtadfmnrry.supabase.co/rest/v1/agent0_comments';
   const KEY = 'sb_publishable_BzvYOwu1pHDICfnDyLTzyw_NWTffYdY';
   const H = { apikey: KEY, 'Content-Type': 'application/json' };
-  const COLS = 'select=id,thread,author,body,quote,created_at';
+  const COLS = 'select=id,thread,author,body,quote,occ,created_at';
   const TABNAME = { customers: '客户分析', growth: 'Growth Agent', workflows: 'Agent 协作工作流', agents: '六个 Agent 档案', interviews: '访谈文稿' };
-  const BLOCK = 'p,li,q,h1,h2,h3,h4,td,th,dd,dt,.step,.draft,.chip,.rhy,.jobno';
+  /* 会随选择重新渲染的区域，各自按当前选中的场景单独成一个评论范围 */
+  const DYN = { wf: ['wfHead', 'lanes', 'wfNotes'], sim: ['simHead', 'simBody'], iv: ['ivWho', 'ivTitle', 'ivScript'] };
+  const DYNSEL = Object.values(DYN).flat().map(x => '#' + x).join(',');
+  const DYNTAB = { wf: 'workflows', sim: 'growth', iv: 'interviews' };
+  const curOf = k => k === 'wf' ? curWf : k === 'sim' ? curSim : (typeof curIv !== 'undefined' ? curIv : null);
+  const kind = t => t.slice(0, t.indexOf('-'));
   let all = [], cur = null, ready = false, pending = null; const btns = {};
   const $ = id => document.getElementById(id);
   const drawer = $('cdrawer'), list = $('cdList'), msg = $('cdMsg'), fab = $('cfab'), nameIn = $('cdName'), bodyIn = $('cdBody'), send = $('cdSend'), pop = $('selpop'), qbox = $('cdQuote'), tip = $('cdTip');
-  const tabOf = t => t.startsWith('ev-') ? 'customers' : t.startsWith('ag-') ? 'agents' : t.slice(4);
-  const unitName = t => t.startsWith('ev-') ? (EV.find(e => 'ev-' + e.id === t) || {}).t : t.startsWith('ag-') ? POD[t.slice(3)].n + ' 档案' : null;
+  const tabOf = t => { const k = kind(t); return k === 'ev' ? 'customers' : k === 'ag' ? 'agents' : DYNTAB[k] || (k === 'tab' ? t.slice(4) : null); };
+  function unitName(t) {
+    const k = kind(t), id = t.slice(k.length + 1);
+    if (k === 'ev') return (EV.find(e => e.id === id) || {}).t;
+    if (k === 'ag') return POD[id] ? POD[id].n + ' 档案' : t;
+    if (k === 'wf') return '工作流：' + ((EV.find(e => e.id === id) || {}).t || id);
+    if (k === 'sim') return '模拟：' + ((SIM.find(e => e.id === id) || {}).t || id);
+    if (k === 'iv') { const x = typeof IVT !== 'undefined' && IVT.find(e => e.id === id); return '访谈文稿：' + (x ? x.t : id); }
+    if (t === 'page-top') return '页面顶部';
+    if (t === 'page-tail') return '待核实';
+    return null;
+  }
   const title = t => unitName(t) || TABNAME[t.slice(4)] + '：这一页的全部评论';
   const curTab = () => 'tab-' + TABS.find(x => !$('panel-' + x).hidden);
-  const box = t => t.startsWith('tab-') ? $('panel-' + t.slice(4)) : $(t);
+  /* 一个评论范围对应页面上的哪些容器。动态区域只有当前显示的场景才有 */
+  function roots(t) {
+    const k = kind(t);
+    if (DYN[k]) return curOf(k) === t.slice(k.length + 1) ? DYN[k].map($).filter(Boolean) : [];
+    if (t === 'page-top') return [document.querySelector('header.top')];
+    if (t === 'page-tail') return [document.querySelector('section.tail')];
+    const e = k === 'tab' ? $('panel-' + t.slice(4)) : $(t);
+    return e ? [e] : [];
+  }
+  function scopeOf(e) {
+    const d = e.closest(DYNSEL);
+    if (d) { const k = Object.keys(DYN).find(x => DYN[x].includes(d.id)); return k + '-' + curOf(k); }
+    const u = e.closest('.event,.agent'); if (u) return u.id;
+    if (e.closest('header.top')) return 'page-top';
+    if (e.closest('section.tail')) return 'page-tail';
+    const p = e.closest('.panel'); return p ? 'tab-' + p.id.slice(6) : null;
+  }
+  function textNodes(t) {
+    const tab = kind(t) === 'tab', a = [];
+    roots(t).forEach(root => {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
+        const pe = n.parentElement;
+        if (pe.closest('button,script,style,.cdrawer') || (tab && pe.closest(DYNSEL + ',.event,.agent'))) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT; } });
+      let n; while ((n = w.nextNode())) a.push(n);
+    });
+    return a;
+  }
   /* 整页评论收录这个页签下的所有评论；单元评论收录它自己的和它里面划词的 */
-  const itemsFor = (t, q) => all.filter(c => q != null ? c.thread === t && c.quote === q : t.startsWith('tab-') ? tabOf(c.thread) === t.slice(4) : c.thread === t);
+  const same = (c, t, q, o) => c.thread === t && c.quote === q && (c.occ || 0) === (o || 0);
+  const itemsFor = (t, q, o) => all.filter(c => q != null ? same(c, t, q, o) : kind(t) === 'tab' ? (tabOf(c.thread) === t.slice(4) || kind(c.thread) === 'page') : c.thread === t);
   function label(t, b) { const c = itemsFor(t).length; b.textContent = (b === fab ? '这一页的评论' : '评论') + (c ? ' ' + c : ''); b.classList.toggle('has', c > 0); }
   function refresh() { Object.entries(btns).forEach(([t, b]) => label(t, b)); label(curTab(), fab); }
 
-  /* 高亮 */
-  function textNodes(root) {
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('button,script,style,.cdrawer') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-    const a = []; let n; while ((n = w.nextNode())) a.push(n); return a;
-  }
-  function wrap(root, t, q) {
-    const nodes = textNodes(root); let full = '', pos = [];
+  /* 高亮：在范围内找第 occ 次出现的引用文字，逐个文本节点包上 mark */
+  function nth(full, q, o) { let i = -1; for (let k = 0; k <= (o || 0); k++) { i = full.indexOf(q, i + 1); if (i < 0) break; } return i < 0 ? full.indexOf(q) : i; }
+  function wrap(t, q, o) {
+    const nodes = textNodes(t); let full = ''; const pos = [];
     nodes.forEach(n => { pos.push(full.length); full += n.nodeValue; });
-    const i = full.indexOf(q); if (i < 0) return;
-    const end = i + q.length, cnt = itemsFor(t, q).length;
+    const i = nth(full, q, o); if (i < 0) return;
+    const end = i + q.length, cnt = itemsFor(t, q, o).length;
     nodes.forEach((n, k) => {
       const s0 = pos[k], e0 = s0 + n.nodeValue.length; if (e0 <= i || s0 >= end) return;
       let node = n; const a = Math.max(i, s0) - s0, b = Math.min(end, e0) - s0;
       if (a > 0) node = node.splitText(a);
       if (b - a < node.nodeValue.length) node.splitText(b - a);
       if (!node.nodeValue.trim()) return;
-      const m = document.createElement('mark'); m.className = 'chl'; m.dataset.t = t; m.dataset.q = q; m.title = cnt + ' 条评论';
+      const m = document.createElement('mark'); m.className = 'chl'; m.dataset.t = t; m.dataset.q = q; m.dataset.o = o || 0; m.title = cnt + ' 条评论，点击查看';
       node.parentNode.insertBefore(m, node); m.appendChild(node);
     });
   }
+  const isCur = m => cur && cur.q != null && m.dataset.t === cur.t && m.dataset.q === cur.q && +m.dataset.o === (cur.o || 0);
   function applyHL() {
     if (!ready) return;
     document.querySelectorAll('mark.chl').forEach(m => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
     const seen = new Set();
-    all.forEach(c => { if (!c.quote) return; const k = c.thread + '\n' + c.quote; if (seen.has(k)) return; seen.add(k); const r = box(c.thread); if (r) wrap(r, c.thread, c.quote); });
-    if (cur && cur.q != null) document.querySelectorAll('mark.chl').forEach(m => m.classList.toggle('on', m.dataset.t === cur.t && m.dataset.q === cur.q));
+    all.forEach(c => { if (!c.quote) return; const k = c.thread + '\n' + c.quote + '\n' + (c.occ || 0); if (seen.has(k)) return; seen.add(k); wrap(c.thread, c.quote, c.occ || 0); });
+    document.querySelectorAll('mark.chl').forEach(m => m.classList.toggle('on', !!isCur(m)));
   }
   window.reHL = applyHL;
-  function jump(t, q) {
-    const tab = tabOf(t); showTab(tab);
-    const m = q != null && [...document.querySelectorAll('mark.chl')].find(x => x.dataset.t === t && x.dataset.q === q);
-    const target = m || (unitName(t) ? $(t) : null);
+  function jump(t, q, o) {
+    const k = kind(t), id = t.slice(k.length + 1), tab = tabOf(t);
+    if (tab) showTab(tab);
+    if (k === 'wf' && curWf !== id) { curWf = id; renderWf(); }
+    if (k === 'sim' && curSim !== id) { curSim = id; renderSim(); }
+    if (k === 'iv' && curIv !== id) { curIv = id; renderIv(); }
+    const m = q != null && [...document.querySelectorAll('mark.chl')].find(x => x.dataset.t === t && x.dataset.q === q && +x.dataset.o === (o || 0));
+    const target = m || roots(t)[0];
     if (target) target.scrollIntoView({ block: 'center' });
     refresh();
   }
 
-  function open(t, q) {
-    cur = { t, q: q == null ? null : q };
+  function open(t, q, o) {
+    cur = { t, q: q == null ? null : q, o: o || 0 };
     $('cdTitle').textContent = q != null ? '对这段文字的评论' : title(t);
     qbox.hidden = q == null; qbox.textContent = q || '';
     tip.textContent = q != null ? (unitName(t) || TABNAME[t.slice(4)]) : '选中页面上的任意一段文字，可以只针对那一段评论。';
     list.textContent = '';
-    const items = itemsFor(t, q);
+    const items = itemsFor(t, q, o);
     if (!items.length) { const e = el('p', 'muted small'); e.textContent = '还没有评论。'; list.appendChild(e); }
     items.forEach(c => {
       const d = el('div', 'cmt'), w = el('div', 'who'), b = document.createElement('b'), p = document.createElement('p');
       b.textContent = c.author; w.appendChild(b);
       w.appendChild(document.createTextNode(' · ' + new Date(c.created_at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })));
       d.appendChild(w);
-      if (q == null && c.thread !== t && unitName(c.thread)) { const f = el('button', 'from'); f.type = 'button'; f.textContent = '在：' + unitName(c.thread); f.onclick = () => jump(c.thread, c.quote); d.appendChild(f); }
-      if (q == null && c.quote) { const cq = el('div', 'cq'); cq.textContent = c.quote; cq.title = '跳到这段文字'; cq.onclick = () => jump(c.thread, c.quote); d.appendChild(cq); }
+      if (q == null && c.thread !== t && unitName(c.thread)) { const f = el('button', 'from'); f.type = 'button'; f.textContent = '在：' + unitName(c.thread); f.onclick = () => jump(c.thread, c.quote, c.occ); d.appendChild(f); }
+      if (q == null && c.quote) { const cq = el('div', 'cq'); cq.textContent = c.quote; cq.title = '跳到这段文字'; cq.onclick = () => jump(c.thread, c.quote, c.occ); d.appendChild(cq); }
       p.textContent = c.body; d.appendChild(p); list.appendChild(d);
     });
     drawer.hidden = false; list.scrollTop = list.scrollHeight;
-    document.querySelectorAll('mark.chl').forEach(m => m.classList.toggle('on', q != null && m.dataset.t === t && m.dataset.q === q));
+    document.querySelectorAll('mark.chl').forEach(m => m.classList.toggle('on', !!isCur(m)));
     (nameIn.value ? bodyIn : nameIn).focus({ preventScroll: true });
   }
   function close() { drawer.hidden = true; cur = null; document.querySelectorAll('mark.chl.on').forEach(m => m.classList.remove('on')); }
@@ -1477,43 +1523,57 @@ route();
     if (!author || !body || !cur) return;
     send.disabled = true; msg.textContent = '正在发表';
     try {
-      const row = { thread: cur.t, author, body }; if (cur.q != null) row.quote = cur.q;
+      const row = { thread: cur.t, author, body }; if (cur.q != null) { row.quote = cur.q; row.occ = cur.o || 0; }
       const r = await fetch(API + '?' + COLS, { method: 'POST', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify(row) });
       if (!r.ok) throw new Error(r.status);
       all.push((await r.json())[0]);
       try { localStorage.setItem('agent0-name', author); } catch (e) {}
-      bodyIn.value = ''; msg.textContent = '已发表。'; const c = cur; refresh(); applyHL(); open(c.t, c.q);
+      bodyIn.value = ''; msg.textContent = '已发表。'; const c = cur; refresh(); applyHL(); open(c.t, c.q, c.o);
     } catch (e) { msg.textContent = '没发出去，请稍后再试。'; }
     send.disabled = false;
   });
 
-  /* 划词 */
+  /* 划词：引用文字按和高亮同一套文本节点来取，保证之后一定找得回来 */
+  function pick(r, t) {
+    const nodes = textNodes(t); let full = '', a = -1, b = -1;
+    nodes.forEach(n => {
+      if (r.intersectsNode(n)) {
+        const s0 = n === r.startContainer ? r.startOffset : 0, e0 = n === r.endContainer ? r.endOffset : n.nodeValue.length;
+        if (e0 > s0) { if (a < 0) a = full.length + s0; b = full.length + e0; }
+      }
+      full += n.nodeValue;
+    });
+    if (a < 0) return null;
+    let q = full.slice(a, b); const lead = q.length - q.replace(/^\s+/, '').length; a += lead; q = q.trim();
+    if (q.length < 2) return null;
+    let occ = 0, i = full.indexOf(q); while (i >= 0 && i < a) { occ++; i = full.indexOf(q, i + 1); }
+    return { t, q, o: occ };
+  }
   function onSel() {
     if (!ready) return;
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount) { pop.hidden = true; return; }
     const r = sel.getRangeAt(0), elOf = n => n.nodeType === 1 ? n : n.parentElement;
-    const a = elOf(r.startContainer), b = elOf(r.endContainer), main = document.querySelector('main');
-    const text = r.toString();
-    if (!main.contains(a) || !main.contains(b) || text.trim().length < 2) { pop.hidden = true; return; }
-    const q = text.replace(/^\s+|\s+$/g, '');
-    const same = a.closest(BLOCK) && a.closest(BLOCK) === b.closest(BLOCK);
-    const unit = a.closest('.event,.agent');
-    pending = same && q.length <= 400 ? { t: unit ? unit.id : curTab(), q } : null;
-    pop.textContent = pending ? '评论这段文字' : q.length > 400 ? '选短一点，400 字以内' : '请在同一段里选择';
+    const a = elOf(r.startContainer), b = elOf(r.endContainer);
+    if (!a || !b || a.closest('.cdrawer,.maintabs,footer') || b.closest('.cdrawer,.maintabs,footer') || r.toString().trim().length < 2) { pop.hidden = true; return; }
+    const ta = scopeOf(a), tb = scopeOf(b);
+    if (!ta || !tb) { pop.hidden = true; return; }
+    const got = ta === tb ? pick(r, ta) : null;
+    pending = got && got.q.length <= 400 ? got : null;
+    pop.textContent = pending ? '评论这段文字' : ta !== tb ? '请在同一个板块里选择' : got ? '选短一点，400 字以内' : '这里的文字不能评论';
     pop.classList.toggle('off', !pending);
     const rc = r.getBoundingClientRect();
-    pop.style.left = Math.min(Math.max(rc.left + rc.width / 2, 80), window.innerWidth - 80) + 'px';
+    pop.style.left = Math.min(Math.max(rc.left + rc.width / 2, 90), window.innerWidth - 90) + 'px';
     pop.style.top = (rc.top > 44 ? rc.top - 36 : rc.bottom + 8) + 'px';
     pop.hidden = false;
   }
   document.addEventListener('mouseup', e => { if (e.target !== pop) setTimeout(onSel, 0); });
   document.addEventListener('touchend', () => setTimeout(onSel, 50));
-  document.addEventListener('keyup', e => { if (e.shiftKey) onSel(); });
+  document.addEventListener('keyup', e => { if (e.shiftKey || e.key === 'Shift') onSel(); });
   window.addEventListener('scroll', () => { pop.hidden = true; }, { passive: true });
   pop.addEventListener('mousedown', e => e.preventDefault());
-  pop.onclick = () => { if (!pending) return; const x = pending; pop.hidden = true; window.getSelection().removeAllRanges(); open(x.t, x.q); };
-  document.addEventListener('click', e => { const m = e.target.closest('mark.chl'); if (m && window.getSelection().isCollapsed) open(m.dataset.t, m.dataset.q); });
+  pop.onclick = () => { if (!pending) return; const x = pending; pop.hidden = true; window.getSelection().removeAllRanges(); open(x.t, x.q, x.o); };
+  document.addEventListener('click', e => { const m = e.target.closest('mark.chl'); if (m && window.getSelection().isCollapsed) open(m.dataset.t, m.dataset.q, +m.dataset.o); });
 
   fetch(API + '?' + COLS + '&order=created_at.asc', { headers: H }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(rows => {
     all = rows; ready = true;
