@@ -102,6 +102,15 @@ header.top .meta { margin-top: 10px; font-size: 13px; color: var(--ink-2); max-w
 .ev-head .no { font-family: var(--font-display); font-weight: 700; color: var(--ink-2); font-size: 20px; font-variant-numeric: tabular-nums; }
 .ev-head h3 { font-size: 19px; margin-right: 4px; }
 .ev-sub { color: var(--ink-2); font-size: 14px; margin-top: -8px; }
+.qtoggle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.qtoggle:hover { border-color: var(--ink-2); }
+.qtoggle .tw { display: inline-block; width: 1em; color: var(--ink-2); transition: transform .15s; }
+.qtoggle[aria-expanded="true"] .tw { transform: rotate(90deg); }
+.qtoggle .qn { font-weight: 400; font-size: 12.5px; color: var(--accent); }
+.qtoggle .qs { font-weight: 400; font-size: 12.5px; color: var(--ink-2); flex: 1; min-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quotes[hidden] { display: none; }
+.qall { margin-left: auto; }
+@media (prefers-reduced-motion: reduce) { .qtoggle .tw { transition: none; } }
 .quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .quote { border: 1px solid var(--line); border-left: 3px solid var(--ink-2); border-radius: 0 8px 8px 0; padding: 10px 12px; background: var(--bg); display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .quote.en { border-left-color: var(--accent); }
@@ -301,6 +310,7 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
       <span><span class="lv lv1">直接做</span> 读数据和起草</span>
       <span><span class="lv lv2">做完告知</span> 能撤回的动作</span>
       <span><span class="lv lv3">先确认</span> 撤不回，或动到钱和别人的利益</span>
+      <button type="button" class="fbtn qall" id="qall">展开全部原文</button>
     </div>
     <div class="two-col">
       <nav class="evnav" id="evnav" aria-label="事件目录"></nav>
@@ -1071,8 +1081,8 @@ const no2 = e => String(e.no).padStart(2, '0');
     const a = el('article', 'event', `
       <div class="ev-head"><span class="no">${no2(e)}</span><h3>${e.t}</h3><span class="rhy">${e.rhy}</span></div>
       ${e.sub ? `<p class="ev-sub">${e.sub}</p>` : ''}
-      <h4>各来源的原文</h4>
-      <div class="quotes" style="margin-top:-6px">${quotes}</div>
+      <button type="button" class="qtoggle" aria-expanded="false"><span class="tw">▸</span>各来源的原文<span class="qn">${e.q.length} 条</span><span class="qs">${[...new Set(e.q.map(([k]) => SRC[k].n))].join('、')}</span></button>
+      <div class="quotes" hidden>${quotes}</div>
       <div class="ev-cols">
         <div><h4>分析</h4>${e.an.map(p => `<p>${p}</p>`).join('')}</div>
         <div><h4>AI 能做的</h4><ul>${e.ai.map(([t, l]) => `<li>${t}<span class="lv lv${l}">${LV[l]}</span></li>`).join('')}</ul>
@@ -1223,6 +1233,13 @@ SIM.forEach(x => {
   document.getElementById('simpick').appendChild(b);
 });
 renderSim();
+
+/* 原文展开收起，默认收起 */
+function setQuotes(btn, on) { btn.setAttribute('aria-expanded', String(on)); btn.nextElementSibling.hidden = !on; }
+function syncQall() { const a = [...document.querySelectorAll('.qtoggle')]; document.getElementById('qall').textContent = a.every(b => b.getAttribute('aria-expanded') === 'true') ? '收起全部原文' : '展开全部原文'; }
+document.querySelectorAll('.qtoggle').forEach(b => b.onclick = () => { setQuotes(b, b.getAttribute('aria-expanded') !== 'true'); syncQall(); });
+document.getElementById('qall').onclick = () => { const a = [...document.querySelectorAll('.qtoggle')], on = !a.every(b => b.getAttribute('aria-expanded') === 'true'); a.forEach(b => setQuotes(b, on)); syncQall(); };
+window.revealQuote = node => { const q = node && node.closest && node.closest('.quotes[hidden]'); if (q) { setQuotes(q.previousElementSibling, true); syncQall(); } };
 
 /* 页签切换 */
 /* 页签五：访谈文稿 */
@@ -1504,6 +1521,7 @@ route();
     if (k === 'iv' && curIv !== id) { curIv = id; renderIv(); }
     const m = q != null && [...document.querySelectorAll('mark.chl')].find(x => x.dataset.t === t && x.dataset.q === q && +x.dataset.o === (o || 0));
     const target = m || roots(t)[0];
+    if (m && window.revealQuote) window.revealQuote(m);
     if (target) target.scrollIntoView({ block: 'center' });
     refresh();
   }
