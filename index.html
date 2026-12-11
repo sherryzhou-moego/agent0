@@ -203,6 +203,23 @@ mark.chl:hover, mark.chl.on { background: var(--warn); color: var(--surface); }
 .cmt .acts button.warn { color: var(--p1); font-weight: 600; }
 .cd-reply { font-size: 12.5px; color: var(--ink-2); display: flex; gap: 10px; align-items: baseline; }
 .cd-reply[hidden] { display: none; }
+.stk-host { position: relative; }
+.stk { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; z-index: 3; line-height: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.28)); user-select: none; -webkit-user-select: none; }
+.stk svg { width: 100%; height: 100%; display: block; }
+.stk.mine { cursor: pointer; }
+.stk.mine:hover { filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+.stk.gone { opacity: .35; }
+.stkbar { position: fixed; left: 18px; bottom: 18px; z-index: 7; display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 8px 5px 12px; box-shadow: 0 2px 10px rgba(0,0,0,.18); font-size: 13px; color: var(--ink-2); }
+.stkbar[hidden] { display: none; }
+.stkbar button { width: 36px; height: 36px; padding: 2px; border-radius: 50%; border: 2px solid transparent; background: none; cursor: pointer; line-height: 0; }
+.stkbar button svg { width: 100%; height: 100%; display: block; }
+.stkbar button:hover { background: var(--bg); }
+.stkbar button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.stkbar .hint { max-width: 13em; line-height: 1.3; }
+.stkghost { position: fixed; width: 38px; height: 38px; margin: -19px 0 0 -19px; z-index: 30; pointer-events: none; opacity: .85; line-height: 0; }
+.stkghost[hidden] { display: none; }
+body.placing main, body.placing header.top, body.placing section.tail { cursor: copy; }
+@media (max-width: 620px) { .stkbar .lbl { display: none; } }
 .cd-tip { padding: 0 16px; font-size: 12.5px; color: var(--ink-2); margin-top: 8px; }
 .srcs { font-size: 13px; color: var(--ink-2); display: flex; flex-direction: column; gap: 3px; max-width: 60em; }
 .bq { font-family: Georgia, "Times New Roman", serif; font-size: 14px; line-height: 1.5; border-left: 3px solid var(--accent); padding-left: 9px; margin: 2px 0 4px; }
@@ -552,6 +569,8 @@ footer { padding: 26px 0 48px; color: var(--ink-2); font-size: 13px; }
 </div>
 </main>
 <button type="button" class="cbtn cfab" id="cfab" hidden></button>
+<div class="stkbar" id="stkbar" role="toolbar" aria-label="贴纸" hidden><span class="lbl">贴纸</span><span class="hint" id="stkhint" hidden>点页面任意位置贴上，Esc 退出</span></div>
+<div class="stkghost" id="stkghost" hidden></div>
 <button type="button" class="selpop" id="selpop" hidden>评论这段文字</button>
 <aside class="cdrawer" id="cdrawer" role="dialog" aria-labelledby="cdTitle" hidden>
   <div class="cd-head"><h3 id="cdTitle"></h3><button type="button" id="cdClose">关闭</button></div>
@@ -1475,12 +1494,13 @@ route();
     roots(t).forEach(root => {
       const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
         const pe = n.parentElement;
-        if (pe.closest('button,script,style,.cdrawer') || (tab && pe.closest(DYNSEL + ',.event,.agent'))) return NodeFilter.FILTER_REJECT;
+        if (pe.closest('button,script,style,.cdrawer,.stk') || (tab && pe.closest(DYNSEL + ',.event,.agent'))) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT; } });
       let n; while ((n = w.nextNode())) a.push(n);
     });
     return a;
   }
+  window.agent0Scope = { scopeOf, roots, kind, DYNSEL };
   /* 整页评论收录这个页签下的所有评论；单元评论收录它自己的和它里面划词的 */
   const same = (c, t, q, o) => c.thread === t && c.quote === q && (c.occ || 0) === (o || 0);
   const itemsFor = (t, q, o) => all.filter(c => q != null ? same(c, t, q, o) : kind(t) === 'tab' ? (tabOf(c.thread) === t.slice(4) || kind(c.thread) === 'page') : c.thread === t);
@@ -1657,6 +1677,91 @@ route();
     document.addEventListener('click', e => { if (e.target.closest('[data-wf]')) refresh(); });
     window.addEventListener('hashchange', () => setTimeout(refresh, 0));
   }).catch(() => {});
+})();
+
+/* 贴纸：选一个，点页面任意位置贴上。位置记在离点击处最近的内容块上，按块内的相对位置还原 */
+(function () {
+  const BASE = 'https://ngjfyvnhnfqtadfmnrry.supabase.co/rest/v1/';
+  const H = { apikey: 'sb_publishable_BzvYOwu1pHDICfnDyLTzyw_NWTffYdY', 'Content-Type': 'application/json' };
+  const COLS = 'select=id,kind,scope,idx,fx,fy,created_at';
+  const BLOCKS = 'p,li,h1,h2,h3,h4,td,th,q,dd,dt,.card,.step,.quote,.draft,.say,.lane-c,.sim-step,.iv-block,.qtoggle,.ev-foot,.ag-head';
+  const ring = (fill, inner) => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${fill}" stroke="#fff" stroke-width="3.5"/>${inner}</svg>`;
+  const thumb = '<rect x="12.5" y="22" width="6.5" height="14" rx="1.8" fill="#fff"/><path d="M21.5 35.5V23.2l5.3-9.6c1.1-2 4.2-1.3 4.2 1.1v6h5.2c1.9 0 3.2 1.7 2.8 3.5l-2 8.6c-.4 1.7-1.6 2.7-3.3 2.7z" fill="#fff"/>';
+  const ART = {
+    1: ring('#7A4FB3', '<text x="24" y="34" text-anchor="middle" font-family="Georgia, serif" font-size="29" font-weight="700" fill="#fff">?</text>'),
+    2: ring('#1B8A5A', thumb),
+    3: ring('#C8452C', `<g transform="translate(0 49) scale(1 -1)">${thumb}</g>`)
+  };
+  const NAME = { 1: '有疑问', 2: '赞同', 3: '不赞同' };
+  const $ = id => document.getElementById(id), bar = $('stkbar'), ghost = $('stkghost'), hint = $('stkhint');
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  let myKey = store.get('agent0-key');
+  if (!myKey || myKey.length < 16) { myKey = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + String(Math.random()).slice(2) + Date.now()); store.set('agent0-key', myKey); }
+  const mine = new Set(JSON.parse(store.get('agent0-stk') || '[]'));
+  let all = [], ready = false, pick = 0;
+  const S = () => window.agent0Scope;
+  function blocks(scope) {
+    const tab = S().kind(scope) === 'tab';
+    return S().roots(scope).flatMap(r => [...r.querySelectorAll(BLOCKS)]).filter(e => !e.closest('.cdrawer') && !(tab && e.closest(S().DYNSEL)));
+  }
+  function draw() {
+    if (!ready || !S()) return;
+    document.querySelectorAll('.stk').forEach(e => e.remove());
+    const cache = {};
+    all.forEach(k => {
+      const list = cache[k.scope] || (cache[k.scope] = blocks(k.scope));
+      const host = k.idx < 0 ? S().roots(k.scope)[0] : list[k.idx];
+      if (!host) return;
+      host.classList.add('stk-host');
+      const e = document.createElement('span'); e.className = 'stk' + (mine.has(k.id) ? ' mine' : ''); e.dataset.id = k.id;
+      e.innerHTML = ART[k.kind]; e.style.left = k.fx / 10 + '%'; e.style.top = k.fy / 10 + '%';
+      let h = 0; for (const ch of k.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
+      e.style.transform = 'rotate(' + (h % 25 - 12) + 'deg)';
+      e.title = NAME[k.kind] + (mine.has(k.id) ? '。这是你贴的，点一下移除' : '');
+      host.appendChild(e);
+    });
+  }
+  const prev = window.reHL; window.reHL = () => { if (prev) prev(); draw(); };
+  function setPick(k) {
+    pick = pick === k ? 0 : k;
+    bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === pick)));
+    document.body.classList.toggle('placing', !!pick); hint.hidden = !pick;
+    ghost.hidden = true; ghost.innerHTML = pick ? ART[pick] : '';
+  }
+  [1, 2, 3].forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = ART[k]; b.title = NAME[k]; b.setAttribute('aria-label', '贴纸：' + NAME[k]); b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => setPick(k); bar.insertBefore(b, hint);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pick) setPick(0); });
+  document.addEventListener('mousemove', e => { if (!pick) return; ghost.hidden = false; ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; });
+  document.addEventListener('click', async e => {
+    const own = e.target.closest('.stk');
+    if (!pick && own && own.classList.contains('mine')) {
+      e.preventDefault(); e.stopPropagation(); own.classList.add('gone');
+      try {
+        const r = await fetch(BASE + 'rpc/agent0_delete_sticker', { method: 'POST', headers: H, body: JSON.stringify({ p_id: own.dataset.id, p_key: myKey }) });
+        if (!r.ok || (await r.json()) !== true) throw 0;
+        all = all.filter(k => k.id !== own.dataset.id); mine.delete(own.dataset.id); store.set('agent0-stk', JSON.stringify([...mine])); draw();
+      } catch (x) { own.classList.remove('gone'); }
+      return;
+    }
+    if (!pick || !ready) return;
+    if (e.target.closest('.stkbar,.cdrawer,.maintabs,.cfab,.selpop,footer,button,a')) return;
+    const el0 = e.target.closest('.stk') ? e.target.closest('.stk').parentElement : e.target;
+    const scope = S().scopeOf(el0); if (!scope) return;
+    e.preventDefault(); e.stopPropagation();
+    const list = blocks(scope); let host = el0.closest(BLOCKS), idx = host ? list.indexOf(host) : -1;
+    if (idx < 0) host = S().roots(scope).find(r => r.contains(el0)) || S().roots(scope)[0];
+    if (idx < 0 && host !== S().roots(scope)[0]) return;
+    const rc = host.getBoundingClientRect(), cl = v => Math.max(0, Math.min(1000, Math.round(v * 1000)));
+    const row = { kind: pick, scope, idx, fx: cl((e.clientX - rc.left) / rc.width), fy: cl((e.clientY - rc.top) / rc.height), owner_key: myKey };
+    try {
+      const r = await fetch(BASE + 'agent0_stickers?' + COLS, { method: 'POST', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify(row) });
+      if (!r.ok) throw 0;
+      const made = (await r.json())[0]; all.push(made); mine.add(made.id); store.set('agent0-stk', JSON.stringify([...mine])); draw();
+    } catch (x) { hint.textContent = '没贴上，请稍后再试'; }
+  }, true);
+  fetch(BASE + 'agent0_stickers?' + COLS + '&order=created_at.asc', { headers: H }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(rows => { all = rows; ready = true; bar.hidden = false; draw(); }).catch(() => {});
 })();
 </script>
 </body>
